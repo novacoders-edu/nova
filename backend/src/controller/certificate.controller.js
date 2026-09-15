@@ -1,9 +1,14 @@
 const certificateModel = require("../models/certificate.model");
 
+// Handle certificate creation, bulk upload, and public verification logic.
+
 // ADMIN: Add single certificate
 const addCertificate = async (req, res) => {
   try {
+    // Read incoming certificate details from the request body.
     const data = req.body;
+
+    // Prevent duplicate certificate entries by certificate ID.
     const isDuplicate = await certificateModel.findOne({
       certificateId: data.certificateId,
     });
@@ -13,10 +18,12 @@ const addCertificate = async (req, res) => {
       });
     }
 
+    // Save the certificate to the database.
     const cert = await certificateModel.create({
       ...data,
     });
 
+    // Return the created certificate ID to the client.
     res.status(201).json({
       success: true,
       message: "Certificate created",
@@ -30,8 +37,10 @@ const addCertificate = async (req, res) => {
 // ADMIN: Bulk upload
 const bulkUploadCertificates = async (req, res) => {
   try {
+    // Accept an array of certificate records for bulk insertion.
     const users = req.body; // array of certificates
 
+    // Prepare the payload before saving in one batch.
     const preparedData = users.map((user) => {
       return {
         ...user,
@@ -39,6 +48,7 @@ const bulkUploadCertificates = async (req, res) => {
     });
 
     try {
+      // Insert many certificates while allowing partial success on duplicates/validation issues.
       await certificateModel.insertMany(preparedData, { ordered: false });
       res.json({
         success: true,
@@ -46,7 +56,7 @@ const bulkUploadCertificates = async (req, res) => {
         count: preparedData.length,
       });
     } catch (bulkError) {
-      // Handle duplicate key or validation errors
+      // Handle duplicate key or validation errors from the batch upload.
       res.status(207).json({
         success: false,
         message: "Some certificates could not be uploaded",
@@ -63,6 +73,7 @@ const bulkUploadCertificates = async (req, res) => {
 // PUBLIC: Verify certificate
 const verifyCertificate = async (req, res) => {
   try {
+    // Support certificate verification via params or query string.
     const certificateId =
       req.params.id || req.query.certificateId || req.query.id;
 
@@ -72,6 +83,7 @@ const verifyCertificate = async (req, res) => {
       });
     }
 
+    // Fetch only valid, non-hidden certificate details for public verification.
     const cert = await certificateModel
       .findOne({
         certificateId,
@@ -86,6 +98,7 @@ const verifyCertificate = async (req, res) => {
       });
     }
 
+    // Return certificate data if it is valid.
     res.json({
       valid: true,
       data: cert,

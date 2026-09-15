@@ -576,7 +576,8 @@ const imageLogos = [
     loading: "lazy",
   },
   {
-    src: "https://ik.imagekit.io/novacoders/Photos/image.png?updatedAt=1765008123146",
+    // Replace broken external asset with local fallback in /public
+    src: "https://ik.imagekit.io/novacoders/Photos/devantra.png?updatedAt=1760639131260&tr=f-webp,q-90,w-200",
     alt: "Devantra",
     href: "https://www.linkedin.com/company/devantra-community/?originalSubdomain=in",
     loading: "lazy",

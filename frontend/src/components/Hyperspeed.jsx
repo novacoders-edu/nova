@@ -348,12 +348,19 @@ const Hyperspeed = ({
           antialias: false,
           alpha: true
         });
-        this.renderer.setSize(container.offsetWidth, container.offsetHeight, false);
+        const initialWidth = Math.max(1, container.offsetWidth || 1);
+        const initialHeight = Math.max(1, container.offsetHeight || 1);
+        this.renderer.setSize(initialWidth, initialHeight, false);
         this.renderer.setPixelRatio(window.devicePixelRatio);
         this.composer = new EffectComposer(this.renderer);
         container.append(this.renderer.domElement);
 
-        this.camera = new THREE.PerspectiveCamera(options.fov, container.offsetWidth / container.offsetHeight, 0.1, 10000);
+        this.camera = new THREE.PerspectiveCamera(
+          options.fov,
+          initialWidth / Math.max(1, initialHeight),
+          0.1,
+          10000
+        );
         this.camera.position.z = -5;
         this.camera.position.y = 8;
         this.camera.position.x = 0;
@@ -407,8 +414,8 @@ const Hyperspeed = ({
       }
 
       onWindowResize() {
-        const width = this.container.offsetWidth;
-        const height = this.container.offsetHeight;
+        const width = Math.max(1, this.container.offsetWidth || 1);
+        const height = Math.max(1, this.container.offsetHeight || 1);
 
         this.renderer.setSize(width, height);
         this.camera.aspect = width / height;
@@ -1072,8 +1079,8 @@ const Hyperspeed = ({
 
     function resizeRendererToDisplaySize(renderer, setSize) {
       const canvas = renderer.domElement;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
+      const width = Math.max(1, canvas.clientWidth || 0);
+      const height = Math.max(1, canvas.clientHeight || 0);
       const needResize = canvas.width !== width || canvas.height !== height;
       if (needResize) {
         setSize(width, height, false);

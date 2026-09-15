@@ -1,13 +1,18 @@
 const contactModel = require("../models/contact.model");
 const sendMailHelper = require("../utils/email");
 
+// This controller handles website contact submissions and admin inbox management.
+
 // POST - Create contact message
 const createContact = async (req, res) => {
   try {
+    // Log the incoming form data for debugging and monitoring.
     console.log("Received contact form submission:", req.body);
 
+    // Extract contact form fields from the request body.
     const { name, phone, email, url, message, subject } = req.body;
 
+    // Save the message to the database.
     const newContact = new contactModel({
       name,
       phone,
@@ -20,6 +25,7 @@ const createContact = async (req, res) => {
     await newContact.save();
     console.log("Contact message saved successfully:", newContact._id);
 
+    // Build the plain-text email content for the admin inbox.
     const emailBody = [
       `Subject: ${subject || "New contact form submission"}`,
       "",
@@ -29,6 +35,7 @@ const createContact = async (req, res) => {
       .filter(Boolean)
       .join("\n");
 
+    // Prepare HTML email content for the admin team and the customer.
     const adminEmailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 650px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
         <div style="background: #0f172a; color: #fff; padding: 18px;">
@@ -65,6 +72,7 @@ const createContact = async (req, res) => {
       </div>
     `;
 
+    // Send both admin and customer emails without failing the whole request if one email fails.
     const emailResults = await Promise.allSettled([
       sendMailHelper(
         process.env.EMAIL_USER,
@@ -88,6 +96,7 @@ const createContact = async (req, res) => {
       console.warn("Some emails could not be sent:", failedEmails);
     }
 
+    // Respond with the saved message and email status.
     res.status(201).json({
       success: true,
       message: "Contact message received successfully. Our team will get back to you soon.",
@@ -106,23 +115,26 @@ const createContact = async (req, res) => {
 // GET - Get all contact messages
 const getAllContacts = async (req, res) => {
   try {
+    // Read optional filters and pagination settings from the query string.
     const { status, page = 1, limit = 10 } = req.query;
 
-    // Build filter object
+    // Build a MongoDB query from the status filter if provided.
     const filter = {};
     if (status) {
       filter.status = status;
     }
 
-    // Calculate pagination
+    // Calculate the starting index for pagination.
     const skip = (page - 1) * limit;
 
+    // Fetch contact messages with sorting and pagination.
     const contacts = await contactModel
       .find(filter)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit));
 
+    // Count total matching records to support pagination metadata.
     const total = await contactModel.countDocuments(filter);
 
     res.status(200).json({
@@ -148,8 +160,10 @@ const getAllContacts = async (req, res) => {
 // DELETE - Delete contact message
 const deleteContact = async (req, res) => {
   try {
+    // Extract the contact ID from the route parameter.
     const { id } = req.params;
 
+    // Remove the message from the database.
     const deletedContact = await contactModel.findByIdAndDelete(id);
 
     if (!deletedContact) {
@@ -159,6 +173,7 @@ const deleteContact = async (req, res) => {
       });
     }
 
+    // Send a success response after deleting the record.
     res.status(200).json({
       success: true,
       message: "Contact message deleted successfully",

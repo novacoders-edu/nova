@@ -5,21 +5,29 @@ const jwt = require("jsonwebtoken");
 
 module.exports.registerUser = async (req, res) => {
   try {
+    // Extract registration details from request body.
     const { userName, email, password, fullName, role } = req.body;
+
+    // Check whether a user with the same email already exists.
     const isUserExists = await usermodel.findOne({ email }, { userName });
 
     if (isUserExists) {
       return res.status(400).json({ message: "User already exists" });
     }
+
+    // Hash the password before saving it to the database.
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Create the new user in the database.
     const user = await usermodel.create({
       userName,
       email,
       password: hashedPassword,
       fullName,
-      role
+      role,
     });
+
+    // Generate a JWT for the newly registered user.
     const token = jwt.sign(
       {
         id: user._id,
@@ -33,12 +41,15 @@ module.exports.registerUser = async (req, res) => {
       }
     );
 
+    // Set the token as an HttpOnly cookie for authentication.
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     });
+
+    // Return the created user data and token to the client.
     res.status(201).json({ message: "User registered successfully", user, token });
   } catch (err) {
     console.error(err);
@@ -48,17 +59,25 @@ module.exports.registerUser = async (req, res) => {
 
 module.exports.loginUser = async (req, res) => {
   try {
+    // Get login credentials from request body.
     const { userName, email, password } = req.body;
+
+    // Find the user by either email or username and include password for comparison.
     const user = await usermodel
       .findOne({ $or: [{ email }, { userName }] })
       .select("+password");
+
     if (!user) {
       return res.status(400).json({ message: "Invalid email or password" });
     }
+
+    // Verify the entered password against the stored hash.
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       return res.status(400).json({ message: "Invalid email or password" });
     }
+
+    // Create a signed JWT for authenticated user sessions.
     const token = jwt.sign(
       {
         id: user._id,
@@ -71,12 +90,16 @@ module.exports.loginUser = async (req, res) => {
         expiresIn: "7d",
       }
     );
+
+    // Store the JWT in a secure cookie for future requests.
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     });
+
+    // Send user info and token back to the client on successful login.
     res.status(200).json({ message: "User Login successfully", user, token });
   } catch (err) {
     console.error(err);
@@ -85,6 +108,7 @@ module.exports.loginUser = async (req, res) => {
 };
 
 module.exports.getCurrentUser = async (req, res) => {
+  // Return the currently authenticated user attached by middleware.
   return res.status(200).json({
     message: "Current user fatched successfully",
     user: req.user,
@@ -93,11 +117,13 @@ module.exports.getCurrentUser = async (req, res) => {
 
 module.exports.logoutUser = async (req, res) => {
   try {
+    // Clear the auth cookie to invalidate the user's session.
     res.clearCookie("token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     });
+
     return res.status(200).json({ message: "Logged out successfully" });
   } catch (err) {
     console.error(err);

@@ -16,6 +16,7 @@ const LazyImage = memo(({
 }) => {
   const [isInView, setIsInView] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [error, setError] = useState(false);
   const imgRef = useRef(null);
 
   useEffect(() => {
@@ -38,6 +39,7 @@ const LazyImage = memo(({
   }, []);
 
   const handleError = (e) => {
+    setError(true);
     onError?.(e);
   };
 
@@ -53,7 +55,7 @@ const LazyImage = memo(({
         />
       )}
 
-      {isInView && (
+      {isInView && !error && (
         <img
           ref={!isLoaded ? undefined : imgRef}
           src={src}
@@ -67,6 +69,17 @@ const LazyImage = memo(({
           className={`transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'} ${className}`}
           {...props}
         />
+      )}
+
+      {/* Error/fallback state */}
+      {isInView && error && (
+        <div
+          aria-hidden="true"
+          className={`w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center ${className}`}
+          style={{ width: width || '100%', height: height || '100%' }}
+        >
+          <span className="text-4xl opacity-30">🖼️</span>
+        </div>
       )}
     </>
   );

@@ -46,6 +46,9 @@ app.use(express.static(DIST_PATH, {
 }));
 
 // ─── API routes ───────────────────────────────────────────────────────────────
+app.use('/health', (req, res) => {
+  res.json({ success: true, message: 'Server is healthy' });
+});
 app.use('/api/auth', authRouter);
 app.use('/api/member', memberRouter);
 app.use('/api/contact', contactRouter);

@@ -1,10 +1,14 @@
 const memberModel = require("../models/member.model");
 
+// Handles member enrollment, listing, and removal requests.
+
 // POST - Join member
 const joinMember = async (req, res) => {
   try {
+    // Log the incoming join request for debugging and monitoring.
     console.log("Received member join request:", req.body);
-    
+
+    // Extract member profile details from the request.
     const {
       fullName,
       email,
@@ -16,21 +20,21 @@ const joinMember = async (req, res) => {
       experience,
       github,
       linkedin,
-      newsletter
+      newsletter,
     } = req.body;
 
-    // Check if member already exists
+    // Check if a member with the same email is already registered.
     console.log("Checking for existing member with email:", email);
     const existingMember = await memberModel.findOne({ email });
     if (existingMember) {
       console.log("Member already exists:", existingMember.email);
       return res.status(400).json({
         success: false,
-        message: "Member already exists"
+        message: "Member already exists",
       });
     }
 
-    // Create new member
+    // Create a new member document in the database.
     const newMember = new memberModel({
       fullName,
       email,
@@ -42,24 +46,24 @@ const joinMember = async (req, res) => {
       experience,
       github,
       linkedin,
-      newsletter
+      newsletter,
     });
 
     console.log("Saving new member:", newMember);
     await newMember.save();
     console.log("Member saved successfully:", newMember._id);
 
+    // Return the saved member details to the client.
     res.status(201).json({
       success: true,
       message: "Member joined successfully",
-      data: newMember
+      data: newMember,
     });
-
   } catch (error) {
     console.error("Error joining member:", error);
     res.status(500).json({
       success: false,
-      message: "Internal server error"
+      message: "Internal server error",
     });
   }
 };
@@ -67,13 +71,16 @@ const joinMember = async (req, res) => {
 // GET - Get all members
 const getAllMembers = async (req, res) => {
   try {
+    // Read optional filters and pagination values from the query string.
     const { limit = 50, skip = 0, status } = req.query;
-    
+
+    // Build a filter object if status is provided.
     let query = {};
     if (status) {
       query.status = status;
     }
 
+    // Fetch members using sorting and pagination.
     const members = await memberModel
       .find(query)
       .sort({ createdAt: -1 })
@@ -93,14 +100,13 @@ const getAllMembers = async (req, res) => {
           skip: parseInt(skip),
         },
       },
-      count: members.length
+      count: members.length,
     });
-
   } catch (error) {
     console.error("Error getting members:", error);
     res.status(500).json({
       success: false,
-      message: "Internal server error"
+      message: "Internal server error",
     });
   }
 };
@@ -108,8 +114,10 @@ const getAllMembers = async (req, res) => {
 // DELETE - Delete member
 const deleteMember = async (req, res) => {
   try {
+    // Extract the member ID from the route param.
     const { id } = req.params;
 
+    // Remove the member document from the database.
     const deletedMember = await memberModel.findByIdAndDelete(id);
 
     if (!deletedMember) {
@@ -119,17 +127,17 @@ const deleteMember = async (req, res) => {
       });
     }
 
+    // Send success response after the deletion.
     res.status(200).json({
       success: true,
       message: "Member deleted successfully",
       data: deletedMember,
     });
-
   } catch (error) {
     console.error("Error deleting member:", error);
     res.status(500).json({
       success: false,
-      message: "Internal server error"
+      message: "Internal server error",
     });
   }
 };
@@ -137,5 +145,5 @@ const deleteMember = async (req, res) => {
 module.exports = {
   joinMember,
   getAllMembers,
-  deleteMember
+  deleteMember,
 };
