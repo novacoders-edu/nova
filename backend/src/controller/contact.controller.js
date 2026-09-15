@@ -6,9 +6,6 @@ const sendMailHelper = require("../utils/email");
 // POST - Create contact message
 const createContact = async (req, res) => {
   try {
-    // Log the incoming form data for debugging and monitoring.
-    console.log("Received contact form submission:", req.body);
-
     // Extract contact form fields from the request body.
     const { name, phone, email, url, message, subject } = req.body;
 
@@ -21,9 +18,7 @@ const createContact = async (req, res) => {
       message,
     });
 
-    console.log("Saving new contact message:", newContact);
     await newContact.save();
-    console.log("Contact message saved successfully:", newContact._id);
 
     // Build the plain-text email content for the admin inbox.
     const emailBody = [
@@ -45,7 +40,6 @@ const createContact = async (req, res) => {
           <p><strong>Name:</strong> ${name}</p>
           <p><strong>Email:</strong> ${email}</p>
           <p><strong>Phone:</strong> ${phone || "N/A"}</p>
-          <p><strong>Subject:</strong> ${subject || "Website Inquiry"}</p>
           <hr />
           <h3>Message</h3>
           <p>${emailBody.replace(/\n/g, "<br>")}</p>
@@ -76,7 +70,7 @@ const createContact = async (req, res) => {
     const emailResults = await Promise.allSettled([
       sendMailHelper(
         process.env.EMAIL_USER,
-        `📩 New Contact Form - ${subject || "Website Inquiry"}`,
+        `📩 New Contact Form`,
         `New inquiry from ${name}`,
         adminEmailHtml,
       ),

@@ -5,9 +5,6 @@ const memberModel = require("../models/member.model");
 // POST - Join member
 const joinMember = async (req, res) => {
   try {
-    // Log the incoming join request for debugging and monitoring.
-    console.log("Received member join request:", req.body);
-
     // Extract member profile details from the request.
     const {
       fullName,
@@ -24,10 +21,8 @@ const joinMember = async (req, res) => {
     } = req.body;
 
     // Check if a member with the same email is already registered.
-    console.log("Checking for existing member with email:", email);
     const existingMember = await memberModel.findOne({ email });
     if (existingMember) {
-      console.log("Member already exists:", existingMember.email);
       return res.status(400).json({
         success: false,
         message: "Member already exists",
@@ -49,9 +44,7 @@ const joinMember = async (req, res) => {
       newsletter,
     });
 
-    console.log("Saving new member:", newMember);
     await newMember.save();
-    console.log("Member saved successfully:", newMember._id);
 
     // Return the saved member details to the client.
     res.status(201).json({
