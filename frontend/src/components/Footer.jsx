@@ -14,8 +14,8 @@ const quickLinks = [
   { label: "FAQs", url: "/faqs" },
   { label: "Portfolio", url: "/portfolio" },
   { label: "About Us", url: "/about" },
-  { label: "Privacy Policy", url: "/privacy" },
-  { label: "Terms & Conditions", url: "/terms" },
+  { label: "Privacy Policy", url: "/privacy-policy" },
+  { label: "Terms of Service", url: "/terms" },
 ];
 
 const services = [
@@ -182,12 +182,12 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} Nova Coders. All rights reserved.
           </div>
           <div className="flex items-center justify-center gap-1 flex-wrap">
-            <Link to="/privacy" className="hover:text-emerald-400 transition px-2">
+            <Link to="/privacy-policy" className="hover:text-emerald-400 transition px-2">
               Privacy
             </Link>
             <span>|</span>
             <Link to="/terms" className="hover:text-emerald-400 transition px-2">
-              Terms
+              Terms of Service
             </Link>
           </div>
         </div>

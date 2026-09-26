@@ -2,6 +2,7 @@ import React, { useState, useCallback, memo } from 'react';
 import Button from './ui/Button';
 import InputField from './ui/InputField';
 import { memberAPI } from '../api/api';
+import { notify } from './ui/Toastify';
 
 const FormSelect = memo(({ label, options, value, onChange, error, required = false, placeholder = 'Select an option' }) => (
   <div className="space-y-2">
@@ -52,7 +53,6 @@ const JoinCommunityForm = memo(() => {
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null);
 
   const validateForm = () => {
     const newErrors = {};
@@ -91,21 +91,19 @@ const JoinCommunityForm = memo(() => {
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    setSubmitStatus(null);
-
     try {
       const result = await memberAPI.register(formData);
       
       if (result.success) {
-        setSubmitStatus('success');
         setFormData(initialFormData);
+        notify.success(result.data?.message || 'Application submitted successfully!');
       } else {
         console.error('Registration failed:', result.error);
-        setSubmitStatus('error');
+        notify.error(result.error?.message || 'Unable to submit your application.');
       }
     } catch (error) {
       console.error('Registration error:', error);
-      setSubmitStatus('error');
+      notify.error('Network error. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }
@@ -260,24 +258,6 @@ const JoinCommunityForm = memo(() => {
           </div>
         </div>
 
-
-        {/* Submit Status Messages */}
-        {submitStatus && (
-          <div className={`rounded-lg p-4 text-center shadow-lg ${
-            submitStatus === 'success' 
-              ? 'bg-green-500/20 border border-green-500' 
-              : 'bg-red-500/20 border border-red-500'
-          }`}>
-            <p className={`font-semibold text-lg ${
-              submitStatus === 'success' ? 'text-green-400' : 'text-red-400'
-            }`}>
-              {submitStatus === 'success' 
-                ? '🎉 Welcome to Nova Coders! Your application has been submitted successfully.'
-                : '❌ Something went wrong. Please try again later.'
-              }
-            </p>
-          </div>
-        )}
 
         {/* Submit Button */}
         <div className="flex justify-center pt-4">

@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { User, Mail, Lock, CheckCircle, XCircle, Sparkles } from "lucide-react";
+import React, { useMemo, useCallback } from "react";
+import { motion } from "framer-motion";
+import { User, Mail, Lock, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,6 +8,7 @@ import { registerUser } from "../store/userActions";
 import { clearError } from "../store/authSlice";
 import Button from "./ui/Button";
 import InputField from "./ui/InputField";
+import { notify } from "./ui/Toastify";
 
 const containerVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -43,29 +44,15 @@ const getPasswordStrengthData = (strength) => {
 const Signup = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { loading, error } = useSelector((state) => state.auth);
+  const { loading } = useSelector((state) => state.auth);
   const { register, handleSubmit, formState: { errors }, watch, reset } = useForm();
-  const [successMessage, setSuccessMessage] = useState("");
-
   const password = watch("password", "");
   const passwordStrength = useMemo(() => calculatePasswordStrength(password), [password]);
   const passwordStrengthData = useMemo(() => getPasswordStrengthData(passwordStrength), [passwordStrength]);
 
-  // Clear messages after 3 seconds
-  React.useEffect(() => {
-    if (error || successMessage) {
-      const timer = setTimeout(() => {
-        if (error) dispatch(clearError());
-        if (successMessage) setSuccessMessage("");
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [error, successMessage, dispatch]);
-
   const onSubmit = useCallback(
     async (data) => {
       dispatch(clearError());
-      setSuccessMessage("");
 
       const result = await dispatch(
         registerUser({
@@ -77,9 +64,11 @@ const Signup = () => {
       );
 
       if (registerUser.fulfilled.match(result)) {
-        setSuccessMessage("Account created successfully! Redirecting...");
+        notify.success("Account created successfully! Redirecting...");
         reset();
         setTimeout(() => navigate("/", { replace: true }), 2000);
+      } else {
+        notify.error(result.payload || "Registration failed");
       }
     },
     [dispatch, navigate, reset]
@@ -113,33 +102,6 @@ const Signup = () => {
           Start your journey with our amazing community
         </p>
       </motion.div>
-
-      {/* Error/Success Messages */}
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="mb-4 p-3 bg-red-500/20 backdrop-blur-sm border border-red-400/50 rounded-xl text-red-300 text-xs text-center max-w-md mx-auto flex items-center gap-2 shadow-lg shadow-red-500/20"
-          >
-            <XCircle className="w-4 h-4 flex-shrink-0" />
-            <span>{error}</span>
-          </motion.div>
-        )}
-        
-        {successMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="mb-4 p-3 bg-green-500/20 backdrop-blur-sm border border-green-400/50 rounded-xl text-green-300 text-xs text-center max-w-md mx-auto flex items-center gap-2 shadow-lg shadow-green-500/20"
-          >
-            <CheckCircle className="w-4 h-4 flex-shrink-0" />
-            <span>{successMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Signup Form */}
       <motion.form

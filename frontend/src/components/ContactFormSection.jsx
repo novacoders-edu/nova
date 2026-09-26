@@ -6,13 +6,12 @@ import {
   FaMapMarkerAlt,
   FaEnvelope,
   FaPhoneAlt,
-  FaCheckCircle,
   FaSpinner,
-  FaExclamationTriangle,
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import Button from "./ui/Button";
 import { contactAPI } from "../api/api";
+import { notify } from "./ui/Toastify";
 
 // Helper component for error messages
 const ErrorMessage = ({ error }) => {
@@ -44,9 +43,6 @@ const itemVariants = {
 
 const ContactFormSection = () => {
   const { social } = useContext(DataContext);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
-
   // Initialize useForm hook
   const {
     register,
@@ -65,8 +61,6 @@ const ContactFormSection = () => {
 
   // Define the submission logic
   const onSubmit = async (data) => {
-    setSubmitError(null);
-
     // Clean up empty optional fields to prevent backend validation errors
     const submitData = { ...data };
     if (!submitData.url) delete submitData.url;
@@ -75,19 +69,14 @@ const ContactFormSection = () => {
       const result = await contactAPI.create(submitData);
 
       if (result.success) {
-        setIsSuccess(true);
         reset();
-
-        // Reset success message after 5 seconds
-        setTimeout(() => setIsSuccess(false), 5000);
+        notify.success(result.data?.message || "Message sent successfully!");
       } else {
-        console.error("Contact form submission failed:", result.error);
+        notify.error(result.error?.message || "Unable to send your message.");
       }
     } catch (error) {
       console.error("Form submission error:", error);
-      setSubmitError(
-        "Network error. Please check your connection and try again.",
-      );
+      notify.error("Network error. Please check your connection and try again.");
     }
   };
 
@@ -237,33 +226,6 @@ const ContactFormSection = () => {
               )}
             </Button>
           </motion.div>
-          {/* Success Message */}
-          {isSuccess && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              className="bg-green-500/20 border border-green-500 rounded-lg p-4 text-center"
-            >
-              <FaCheckCircle className="text-green-400 text-2xl mx-auto mb-2" />
-              <p className="text-green-400 font-semibold">
-                Message sent successfully! We'll get back to you soon.
-              </p>
-            </motion.div>
-          )}
-
-          {/* Error Message */}
-          {submitError && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              className="bg-red-500/20 border border-red-500 rounded-lg p-4 text-center"
-            >
-              <FaExclamationTriangle className="text-red-400 text-2xl mx-auto mb-2" />
-              <p className="text-red-400 font-semibold">{submitError}</p>
-            </motion.div>
-          )}
         </motion.form>
 
         {/* Right: Info */}

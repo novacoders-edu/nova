@@ -577,7 +577,6 @@ const Services = () => {
             <Button
               variant="outline"
               className="text-lg px-8 py-4"
-              onClick={() => alert("View All Events clicked!")}
             >
               View All Events
             </Button>

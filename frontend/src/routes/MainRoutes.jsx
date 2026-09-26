@@ -37,7 +37,7 @@ const MainRoutes = () => {
           {/* <Route path="/auth" element={<AuthPage />} /> */}
           <Route path='/events' element={<Event />} />
           <Route path='/contact' element={<Contact />} />
-          <Route path='/privacy' element={<PrivacyPolicy />} />
+          <Route path='/privacy-policy' element={<PrivacyPolicy />} />
           <Route path='/terms' element={<Terms />} />
           <Route path='/demo' element={<Demo />} />
           <Route path='/hackathon-highlights' element={<HackthonHighlights />} />

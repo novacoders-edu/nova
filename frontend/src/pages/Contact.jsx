@@ -1,10 +1,11 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Mail, MessageSquare, ChevronRight } from "lucide-react";
 import ContactFormSection from "../components/ContactFormSection";
 import FAQItem from "../components/FAQItem";
 import SEO from "../components/SEO";
 import { DataContext } from "../context/DataProvider";
+import { notify } from "../components/ui/Toastify";
 
 // ─── Animation variants ───────────────────────────────────────────────────────
 const fadeUp = {
@@ -36,12 +37,9 @@ const socialMeta = {
 
 export default function Contact() {
   const { faqs, infoCards, reasons, social } = useContext(DataContext);
-  const [copied, setCopied] = React.useState(false);
-
   const handleEmailClick = () => {
     navigator.clipboard.writeText("novacoder007@gmail.com");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    notify.success("Email address copied to clipboard.");
   };
 
   return (
@@ -375,7 +373,7 @@ export default function Contact() {
               className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold rounded-xl transition-colors duration-200 text-sm"
             >
               <Mail className="w-4 h-4" />
-              {copied ? "Email Copied!" : "Email Us Directly"}
+              Email Us Directly
             </a>
           </motion.div>
         </div>

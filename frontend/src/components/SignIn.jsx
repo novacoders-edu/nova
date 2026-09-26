@@ -1,6 +1,6 @@
-import React, { useState, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Lock, CheckCircle, XCircle, LogIn } from "lucide-react";
+import React, { useCallback } from "react";
+import { motion } from "framer-motion";
+import { Mail, Lock, LogIn } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,6 +8,7 @@ import { loginUser } from "../store/userActions";
 import { clearError } from "../store/authSlice";
 import Button from "./ui/Button";
 import InputField from "./ui/InputField";
+import { notify } from "./ui/Toastify";
 
 const containerVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -26,37 +27,26 @@ const itemVariants = {
 const Signin = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { loading, error } = useSelector((state) => state.auth);
+  const { loading } = useSelector((state) => state.auth);
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
-  const [successMessage, setSuccessMessage] = useState("");
-
-  useEffect(() => {
-    if (error || successMessage) {
-      const timer = setTimeout(() => {
-        if (error) dispatch(clearError());
-        if (successMessage) setSuccessMessage("");
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [error, successMessage, dispatch]);
-
   const onSubmit = useCallback(
     async (data) => {
       dispatch(clearError());
-      setSuccessMessage("");
 
       const result = await dispatch(
         loginUser({ email: data.email, password: data.password })
       );
 
       if (loginUser.fulfilled.match(result)) {
-        setSuccessMessage("Login successful! Redirecting...");
+        notify.success("Login successful! Redirecting...");
         const userData = result.payload?.user || result.payload;
         const isAdmin = userData?.role === "admin";
         reset();
         setTimeout(() => {
           navigate(isAdmin ? "/admin" : "/", { replace: true });
         }, 1200);
+      } else {
+        notify.error(result.payload || "Login failed");
       }
     },
     [dispatch, navigate, reset]
@@ -64,12 +54,12 @@ const Signin = () => {
 
   return (
     <motion.div
-      className="min-h-screen bg-slate-950 py-10 px-4 sm:px-6 lg:px-8"
+      className="min-h-screen  bg-slate-950 py-10 px-4 sm:px-6 lg:px-8"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-4xl m-[50px]">
         <div className="grid overflow-hidden rounded-[32px] border border-slate-800 bg-slate-900/95 shadow-2xl shadow-cyan-500/10 backdrop-blur-xl lg:grid-cols-[1.05fr_0.95fr]">
           <div className="relative hidden overflow-hidden rounded-[32px] bg-slate-950/80 p-8 text-white lg:block">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.24),transparent_30%),radial-gradient(circle_at_40%_70%,rgba(139,92,246,0.14),transparent_25%)]" />
@@ -78,10 +68,10 @@ const Signin = () => {
                 <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs uppercase tracking-[0.3em] text-cyan-300">
                   Admin Access
                 </span>
-                <h1 className="mt-8 text-4xl font-bold leading-tight tracking-tight text-white">
+                <h1 className="mt-8 text-3xl font-bold leading-tight tracking-tight text-white">
                   Secure, fast sign in for admins
                 </h1>
-                <p className="mt-4 max-w-xl text-slate-300 leading-7">
+                <p className="mt-4 max-w-lg text-slate-300 leading-7">
                   Access your dashboard, approve members, and review contact inquiries with a secure admin session.
                 </p>
               </div>
@@ -112,44 +102,10 @@ const Signin = () => {
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-[0.3em] text-cyan-300">Admin login</p>
-                  <h2 className="text-2xl font-semibold text-white sm:text-3xl">Sign in to continue</h2>
+                  <h2 className="text-xl font-semibold text-white sm:text-2xl">Sign in to continue</h2>
                 </div>
               </div>
-
-              <p className="mt-5 text-sm text-slate-400 sm:text-base">
-                Enter your email and password to access the admin dashboard. This form is fully responsive and optimized for both mobile and desktop.
-              </p>
             </motion.div>
-
-            <AnimatePresence>
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  className="mt-6 rounded-3xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200 shadow-lg shadow-red-500/10"
-                >
-                  <div className="flex items-center gap-2">
-                    <XCircle className="h-4 w-4" />
-                    <span>{error}</span>
-                  </div>
-                </motion.div>
-              )}
-
-              {successMessage && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  className="mt-6 rounded-3xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 shadow-lg shadow-emerald-500/10"
-                >
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4" />
-                    <span>{successMessage}</span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
 
             <motion.form
               onSubmit={handleSubmit(onSubmit)}

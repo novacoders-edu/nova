@@ -15,11 +15,11 @@ function TermsAndConditions() {
       <div className="max-w-5xl mx-auto text-center mb-16">
         <div className="inline-flex items-center gap-2 bg-cyan-500/10 border border-cyan-400/20 text-cyan-400 px-4 py-2 rounded-full text-sm mb-6">
           <FileText size={16} />
-          Terms & Conditions
+          Terms of Service
         </div>
 
         <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
-          Terms & Conditions
+          Terms of Service
         </h1>
 
         <p className="text-gray-400 text-lg max-w-3xl mx-auto leading-relaxed">
@@ -110,7 +110,7 @@ function TermsAndConditions() {
           </div>
 
           <p className="text-gray-400 leading-relaxed">
-            Nova Coders may update or modify these Terms & Conditions at any
+            Nova Coders may update or modify these Terms of Service at any
             time without prior notice. Continued use of our platform
             indicates acceptance of the updated terms.
           </p>

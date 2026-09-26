@@ -3,6 +3,9 @@ const nodemailer = require("nodemailer");
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
   auth: {
     type: "OAuth2",
     user: process.env.EMAIL_USER,
@@ -24,8 +27,8 @@ const sendMailHelper = async (to, subject, text, html) => {
   try {
     if (
       !process.env.EMAIL_USER ||
-      !process.env.GOOGLE_CLIENT_ID ||
-      !process.env.GOOGLE_CLIENT_SECRET ||
+      !(process.env.GOOGLE_CLIENT_ID || process.env.CLIENT_ID) ||
+      !(process.env.GOOGLE_CLIENT_SECRET || process.env.CLIENT_SECRET) ||
       !process.env.REFRESH_TOKEN
     ) {
       throw new Error(

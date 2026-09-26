@@ -1,5 +1,6 @@
 const contactModel = require("../models/contact.model");
 const sendMailHelper = require("../utils/email");
+const { queueEmail } = require("../utils/emailQueue");
 
 // This controller handles website contact submissions and admin inbox management.
 
@@ -66,36 +67,44 @@ const createContact = async (req, res) => {
       </div>
     `;
 
-    // Send both admin and customer emails without failing the whole request if one email fails.
-    const emailResults = await Promise.allSettled([
-      sendMailHelper(
-        process.env.EMAIL_USER,
-        `📩 New Contact Form`,
-        `New inquiry from ${name}`,
-        adminEmailHtml,
-      ),
-      sendMailHelper(
-        email,
-        "We've received your message | Nova Coders",
-        "",
-        customerEmailHtml,
-      ),
-    ]);
+    // Try both emails immediately. Only failed deliveries are persisted for retry.
+    const emails = [
+      {
+        to: process.env.EMAIL_USER,
+        subject: `📩 New Contact Form`,
+        text: `New inquiry from ${name}`,
+        html: adminEmailHtml,
+      },
+      {
+        to: email,
+        subject: "We've received your message | Nova Coders",
+        text: "",
+        html: customerEmailHtml,
+      },
+    ];
 
-    const failedEmails = emailResults
-      .filter((result) => result.status === "rejected")
-      .map((result) => result.reason?.message || "Unknown email error");
+    Promise.all(
+      emails.map(async (emailJob) => {
+        try {
+          await sendMailHelper(
+            emailJob.to,
+            emailJob.subject,
+            emailJob.text,
+            emailJob.html,
+          );
+        } catch (error) {
+          await queueEmail(emailJob, error);
+          console.warn(`Email queued for retry: ${emailJob.to}`);
+        }
+      }),
+    ).catch((error) => console.error("Contact email processing failed:", error));
 
-    if (failedEmails.length > 0) {
-      console.warn("Some emails could not be sent:", failedEmails);
-    }
-
-    // Respond with the saved message and email status.
+    // Respond after saving; email delivery continues in the background.
     res.status(201).json({
       success: true,
       message: "Contact message received successfully. Our team will get back to you soon.",
       data: newContact,
-      emailStatus: failedEmails.length > 0 ? "partially-sent" : "sent",
+      emailStatus: "processing",
     });
   } catch (error) {
     console.error("Error creating contact message:", error);
