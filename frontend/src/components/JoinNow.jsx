@@ -15,15 +15,28 @@ const JoinNow = () => {
   };
 
   return (
-    <div className="relative w-full bg-slate-950 py-16">
-      {/* Grid background pattern */}
-      <div className="absolute bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+    <div className="relative w-full py-16"
+    style={{backgroundImage: "url('https://i.pinimg.com/1200x/2b/12/0d/2b120d33c449bb6bbe93ba4483d3ca85.jpg')", backgroundSize: 'cover', backgroundPosition: 'left'}}>
 
       {/* Header Section with Simple Border */}
       <div className="relative z-10 mb-12">
         <div
-          className="mx-8 md:mx-8 bg-slate-900/50 backdrop-blur-sm rounded-2xl"
-          style={{ border: "3px solid #67e8f9" }}
+          className="mx-8 md:mx-8 bg-slate-900/50 backdrop-blur-sm rounded-2xl "   style={{
+    background: `
+      radial-gradient(
+        ellipse at 0% 0%,
+        rgba(103, 232, 249, 0.10),
+        transparent 20%
+      ),
+    `,
+    boxShadow: `
+      0 12px 40px rgba(0, 0, 0, 0.25),
+      0 0 25px rgba(34, 211, 238, 0.04),
+      inset 1px 1px 2px rgba(255, 255, 255, 0.32),
+      inset -1px -1px 2px rgba(103, 232, 249, 0.12),
+      inset 0 0 24px rgba(56, 189, 248, 0.04)
+    `,
+  }}
         >
           <div className="p-8 text-center">
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
@@ -42,7 +55,7 @@ const JoinNow = () => {
                 </span>
                 <span className="flex items-center">
                   <span className="w-2 h-2 bg-cyan-400 rounded-full mr-2"></span>
-                  50+ Workshops
+                  10+ Workshops
                 </span>
                 <span className="flex items-center">
                   <span className="w-2 h-2 bg-cyan-400 rounded-full mr-2"></span>

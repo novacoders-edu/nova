@@ -15,7 +15,24 @@ const registerUserValidations = [
     .isLength({ min: 2, max: 100 })
     .withMessage("userName must be between 2 and 100 characters"),
 
-  body("email").isEmail().withMessage("Invalid email format"),
+  body("email")
+    .optional({ values: "falsy" })
+    .isEmail()
+    .withMessage("Invalid email format"),
+
+  body("businessName")
+    .optional({ values: "falsy" })
+    .isString()
+    .withMessage("businessName must be a string")
+    .isLength({ max: 120 })
+    .withMessage("businessName must be 120 characters or fewer"),
+
+  body("serviceRequired")
+    .optional({ values: "falsy" })
+    .isString()
+    .withMessage("serviceRequired must be a string")
+    .isLength({ max: 120 })
+    .withMessage("serviceRequired must be 120 characters or fewer"),
 
   body("password")
     .isLength({ min: 6 })
@@ -110,7 +127,9 @@ const createContactValidations = [
   body("message")
     .optional()
     .isString()
-    .withMessage("message must be a string"),
+    .withMessage("message must be a string")
+    .isLength({ max: 5000 })
+    .withMessage("message must be 5000 characters or fewer"),
 
   respondwithquickvalidationerrors,
 ];

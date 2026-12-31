@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Award,
   Loader2,
+  LayoutDashboard,
 } from "lucide-react";
 import { memberAPI, contactAPI } from "../../api/api";
 import { notify } from "../../components/ui/Toastify";
@@ -18,10 +19,11 @@ import AdminSidebar from "../../components/admin/AdminSidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 import AccessDenied from "../../components/admin/AccessDenied";
 import CertificateManager from "../../components/admin/CertificateManager";
+import OverviewPanel from "../../components/admin/OverviewPanel";
 
 const Admin = () => {
   const { isAuthenticated, user } = useSelector((state) => state.auth);
-  const [activeTab, setActiveTab] = useState("members");
+  const [activeTab, setActiveTab] = useState("overview");
   const [members, setMembers] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,28 +40,24 @@ const Admin = () => {
 
   useEffect(() => {
     if (!isAuthenticated || !isAdmin) return;
-    if (activeTab === "certificates") {
-      setLoading(false);
-      return;
-    }
-
     const fetchData = async () => {
       setLoading(true);
       try {
-        if (activeTab === "members") {
-          const result = await memberAPI.getAll();
-          if (result.success) {
-            setMembers(result.data.data?.members || []);
-          } else {
-            notify.error(result.error?.message || "Failed to fetch members");
-          }
+        const [membersResult, contactsResult] = await Promise.all([
+          memberAPI.getAll(),
+          contactAPI.getAll(),
+        ]);
+
+        if (membersResult.success) {
+          setMembers(membersResult.data.data?.members || []);
         } else {
-          const result = await contactAPI.getAll();
-          if (result.success) {
-            setContacts(result.data.data || []);
-          } else {
-            notify.error(result.error?.message || "Failed to fetch contacts");
-          }
+          notify.error(membersResult.error?.message || "Failed to fetch members");
+        }
+
+        if (contactsResult.success) {
+          setContacts(contactsResult.data.data || []);
+        } else {
+          notify.error(contactsResult.error?.message || "Failed to fetch contacts");
         }
       } catch (err) {
         notify.error("Network error occurred");
@@ -69,7 +67,7 @@ const Admin = () => {
     };
 
     fetchData();
-  }, [isAuthenticated, isAdmin, activeTab]);
+  }, [isAuthenticated, isAdmin]);
 
   const confirmDelete = (id, type) => {
     setDeleteModal({ isOpen: true, id, type });
@@ -111,6 +109,13 @@ const Admin = () => {
 
   const tabs = [
     {
+      id: "overview",
+      label: "Overview",
+      icon: LayoutDashboard,
+      color: "text-emerald-400",
+      bg: "bg-emerald-500/10",
+    },
+    {
       id: "members",
       label: "Members Directory",
       icon: Users,
@@ -133,8 +138,6 @@ const Admin = () => {
     },
   ];
 
-  const newContactCount = contacts.filter((contact) => contact.status === "new").length;
-
   return (
     <div className="relative mt-16 flex min-h-screen flex-col overflow-hidden text-slate-200 sm:mt-20 md:flex-row">
 
@@ -147,23 +150,26 @@ const Admin = () => {
 
       {/* Main Content */}
       <main className="z-10 flex min-h-0 flex-1 flex-col overflow-hidden md:h-screen">
-        <AdminHeader
-          activeTab={activeTab}
-          hasNewContacts={newContactCount > 0}
-        />
+        <AdminHeader activeTab={activeTab} />
 
         {/* Content Area */}
         <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-3 sm:p-4 md:p-8">
       
 
           {/* Main List */}
-          <motion.div 
+          <motion.div
+            key={activeTab}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="overflow-hidden rounded-3xl border border-slate-800/60 bg-slate-900/60 shadow-2xl backdrop-blur-xl"
           >
-            {activeTab === "certificates" ? (
+            {activeTab === "overview" ? (
+              <OverviewPanel
+                members={members}
+                contacts={contacts}
+                onTabChange={setActiveTab}
+              />
+            ) : activeTab === "certificates" ? (
               <div className="p-4 md:p-6">
                 <CertificateManager />
               </div>

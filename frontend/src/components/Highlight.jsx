@@ -1,25 +1,24 @@
-import React, { useContext, memo } from "react";
+import React, { memo } from "react";
+import useData from "../hooks/useData";
 import { Carousel_003 } from "../components/ui/Skiper49";
-import { DataContext } from "../context/DataProvider";
 
 const Highlight = memo(function Highlight() {
-  const { images = [] } = useContext(DataContext);
+  const { images = [] } = useData();
 
   return (
     <div className="max-w-6xl mx-auto my-10 text-center">
       <h1 className="text-3xl md:text-4xl font-extrabold mb-4 text-center mt-15">
-        Community{" "}
+        Our Community{" "}
         <span className=" bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-          {" "}
-          Highlights
+          {" "}in Action
         </span>{" "}
       </h1>
 
       <p className="text-gray-300 text-lg mb-10">
-        Discover the moments that define our journey. From hackathons and
-        workshops to mentorship sessions and collaborations, these highlights
-        showcase the passion, innovation, and teamwork that drive the Nova
-        Coders community forward.
+        Explore moments from our hackathons, technical workshops, mentorship
+        sessions and collaborative projects. These experiences bring people
+        together, encourage practical learning and help young talent develop
+        the skills needed to solve real-world problems.
       </p>
       <div className="max-w-5xl mx-auto text-center">
         <Carousel_003

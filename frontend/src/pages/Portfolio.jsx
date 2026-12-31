@@ -1,6 +1,6 @@
-import React, { useContext, useMemo, Suspense, useState } from "react";
+import React, { useMemo, Suspense, useState } from "react";
+import useData from "../hooks/useData";
 import { motion, AnimatePresence } from "framer-motion";
-import { DataContext } from "../context/DataProvider";
 import { FaCode, FaCalendarAlt, FaUsers, FaFilter } from "react-icons/fa";
 import SEO from "../components/SEO";
 
@@ -16,11 +16,34 @@ const ContactFormSection = React.lazy(
 // ─── Category filter config ───────────────────────────────────────────────────
 const CATEGORIES = [
   { key: "all", label: "All Projects" },
-  { key: "web", label: "Web" },
+  { key: "web", label: "Web Development" },
   { key: "mobile", label: "Mobile" },
-  { key: "ai/ml", label: "AI / ML" },
+  { key: "ai/ml", label: "AI & Machine Learning" },
   { key: "blockchain", label: "Blockchain" },
 ];
+
+const portfolioEventCopy = {
+  "Hack Gear 2.0": {
+    title: "Hack Gear 2.0",
+    description:
+      "The second edition of Hack Gear, bringing developers and innovators together to explore emerging technologies and build solutions for real-world challenges.",
+  },
+  "Hack Gear 1.0": {
+    title: "Hack Gear 1.0",
+    description:
+      "Our first hackathon at Vision Institute of Technology, Aligarh, where participants worked in teams to turn their ideas into practical technology solutions.",
+  },
+  "TechVerse Workshop": {
+    title: "TechVerse 2K25",
+    description:
+      "A three-day technical workshop covering cybersecurity, web development and IoT through practical sessions and interactive learning activities.",
+  },
+  DevSphere: {
+    title: "DevSphere 2025",
+    description:
+      "A technical seminar introducing students to AI agents, workflow automation, GitHub, LinkedIn, APIs and modern development tools.",
+  },
+};
 
 // ─── Animation variants ───────────────────────────────────────────────────────
 const containerVariants = {
@@ -66,7 +89,7 @@ const CardSkeleton = () => (
 
 // ─── Main Portfolio page ──────────────────────────────────────────────────────
 const Portfolio = () => {
-  const { events, projects, images } = useContext(DataContext);
+  const { events, projects, images } = useData();
   const [activeCategory, setActiveCategory] = useState("all");
 
   const memoizedProjects = useMemo(() => projects || [], [projects]);
@@ -96,15 +119,16 @@ const Portfolio = () => {
   return (
     <div className="min-h-screen ">
       <SEO
-        title="Portfolio"
-        description="Explore Nova Coders' portfolio of web, AI/ML, and blockchain projects built by our student developer community."
+        title="Our Portfolio | Projects & Community – Nova Coders"
+        titleIsComplete
+        description="Explore Nova Coders' websites, software, AI applications, hackathons, workshops and community initiatives built around practical learning and real-world solutions."
         canonicalUrl="https://novacoders.in/portfolio"
         structuredData={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          "name": "Nova Coders Portfolio",
+          "name": "Our Portfolio | Projects & Community – Nova Coders",
           "url": "https://novacoders.in/portfolio",
-          "description": "Portfolio of web, AI/ML, and blockchain projects built by Nova Coders community.",
+          "description": "Explore Nova Coders' websites, software, AI applications, hackathons, workshops and community initiatives built around practical learning and real-world solutions.",
           "publisher": {
             "@type": "Organization",
             "name": "Nova Coders",
@@ -129,7 +153,7 @@ const Portfolio = () => {
             <motion.div variants={itemVariants} className="mb-6">
               <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-cyan-400 border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 rounded-full backdrop-blur-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                developer_ecosystem/
+                Our Portfolio
               </span>
             </motion.div>
 
@@ -138,33 +162,17 @@ const Portfolio = () => {
               className="flex items-center gap-4 mb-5"
               variants={itemVariants}
             >
-              <motion.div
-                className="w-14 h-14 bg-gradient-to-br from-cyan-400/20 to-blue-600/20 rounded-2xl border border-cyan-400/30 flex items-center justify-center backdrop-blur-sm flex-shrink-0"
-                animate={{
-                  boxShadow: [
-                    "0 0 20px rgba(34,211,238,0.25)",
-                    "0 0 35px rgba(34,211,238,0.5)",
-                    "0 0 20px rgba(34,211,238,0.25)",
-                  ],
-                }}
-                transition={{
-                  duration: 2.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                <FaCode className="text-xl text-cyan-400" />
-              </motion.div>
+            
 
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight">
-                Portfolio
+              <h1 className="text-5xl md:text-6xl lg:text-5xl font-extrabold text-white tracking-tight">
+                Real Projects. Practical Solutions. Growing Community.
               </h1>
             </motion.div>
 
             {/* subtitle */}
             <motion.div className="mb-6" variants={itemVariants}>
               <h2 className="text-xl md:text-2xl font-semibold text-cyan-400 relative inline-block">
-                Showcasing Technology, Creativity & Real-World Innovation.
+                Business Solutions & Community Initiatives
                 <motion.div
                   className="absolute -bottom-1.5 left-0 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-500"
                   initial={{ width: 0 }}
@@ -178,9 +186,9 @@ const Portfolio = () => {
               className="text-lg md:text-xl text-gray-300 leading-relaxed max-w-3xl mb-10"
               variants={itemVariants}
             >
-              A portfolio of powerful products, hackathons, developer
-              communities, and next-generation digital solutions crafted by Nova
-              Coders.
+              Explore the websites, software and AI solutions we build to solve
+              real-world problems, along with the hackathons, workshops and
+              community initiatives that bring our people together.
             </motion.p>
           </motion.div>
 
@@ -191,7 +199,7 @@ const Portfolio = () => {
           >
             <img
               src="https://ik.imagekit.io/novacoders/Photos/ChatGPT%20Image%20May%2022,%202026,%2003_01_42%20PM.png?updatedAt=1779442801944"
-              alt="Nova Coders developer community — innovative projects and hackathons"
+              alt="Nova Coders team collaborating on technology projects and community initiatives."
               className=" rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-cyan-400/10 to-blue-600/10 p-1"
               loading="eager"
               fetchpriority="high"
@@ -209,7 +217,9 @@ const Portfolio = () => {
             {[
               {
                 icon: <FaCode className="text-xl sm:text-2xl text-cyan-400" />,
-                value: memoizedProjects.length,
+                value: memoizedProjects.filter(
+                  (project) => project.status?.toLowerCase() === "completed",
+                ).length,
                 label: "Projects Completed",
                 border: "border-cyan-400/30",
                 hover: "hover:border-cyan-400/60",
@@ -219,7 +229,7 @@ const Portfolio = () => {
                   <FaCalendarAlt className="text-xl sm:text-2xl text-blue-400" />
                 ),
                 value: "6+",
-                label: "Events Organized",
+                label: "Events Organised",
                 border: "border-blue-400/30",
                 hover: "hover:border-blue-400/60",
               },
@@ -237,7 +247,7 @@ const Portfolio = () => {
                 value:
                   memoizedProjects.reduce((s, p) => s + (p.teamSize || 0), 0) +
                   "+",
-                label: "Contributors",
+                label: "Active Contributors",
                 border: "border-emerald-400/30",
                 hover: "hover:border-emerald-400/60",
               },
@@ -296,14 +306,15 @@ const Portfolio = () => {
           {/* section header */}
           <motion.div className="text-center mb-10" variants={itemVariants}>
             <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              All{" "}
+              Explore{" "}
               <span className="bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent">
-                Projects
+                Our Work
               </span>
             </h2>
             <p className="text-gray-300 text-lg max-w-3xl mx-auto leading-relaxed">
-              Spanning web development, mobile apps, AI/ML solutions, and
-              blockchain technology
+              From business websites and custom software to AI-powered
+              applications, explore how we use technology to solve everyday
+              challenges and bring ideas to life.
             </p>
           </motion.div>
 
@@ -421,14 +432,15 @@ const Portfolio = () => {
           >
             <motion.div className="text-center mb-12" variants={itemVariants}>
               <h2 className="text-4xl font-bold mb-4">
-                Recent{" "}
+                Community{" "}
                 <span className="bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent">
-                  Events
+                  Events & Highlights
                 </span>
               </h2>
               <p className="text-gray-300 text-lg max-w-3xl mx-auto">
-                Stay updated with our latest hackathons, workshops, and
-                community events
+                Discover how Nova Coders brings students, developers and
+                industry professionals together through practical learning,
+                technical events and collaborative challenges.
               </p>
             </motion.div>
 
@@ -443,11 +455,18 @@ const Portfolio = () => {
                   </div>
                 }
               >
-                {events.slice(0, 6).map((event, index) => (
-                  <motion.div key={event.id || index} variants={itemVariants}>
-                    <EventCard {...event} />
-                  </motion.div>
-                ))}
+                {events.slice(0, 6).map((event, index) => {
+                  const eventCopy = portfolioEventCopy[event.title];
+
+                  return (
+                    <motion.div
+                      key={event.id || index}
+                      variants={itemVariants}
+                    >
+                      <EventCard {...event} {...eventCopy} />
+                    </motion.div>
+                  );
+                })}
               </Suspense>
             </motion.div>
           </motion.div>

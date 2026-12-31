@@ -1,6 +1,6 @@
-import React, { useContext, useMemo, Suspense } from "react";
+import React, { useMemo, Suspense } from "react";
+import useData from "../hooks/useData";
 import { motion } from "framer-motion";
-import { DataContext } from "../context/DataProvider";
 import SEO from "../components/SEO";
 import AboutHero from "../components/AboutHero";
 
@@ -18,7 +18,7 @@ const SectionFallback = () => <div className="min-h-[200px]" />;
 
 
 const About = () => {
-  const { team, timeline } = useContext(DataContext);
+  const { team, timeline } = useData();
 
   // Memoized animation variants for performance
   const containerVariants = useMemo(
@@ -55,8 +55,8 @@ const About = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#030712] via-[#0c1329] to-[#232a46]">
       <SEO
-        title="About Us"
-        description="Learn about Nova Coders — an MSME-registered tech community empowering developers through hackathons, workshops, mentorship, and real-world projects."
+        title="About Nova Coders | Software Development & AI Agency"
+        description="Learn about Nova Coders, an Aligarh-based software development and AI automation agency helping businesses grow and supporting a community of students and developers."
         canonicalUrl="https://novacoders.in/about"
         structuredData={{
           "@context": "https://schema.org",
@@ -64,14 +64,14 @@ const About = () => {
           name: "About Nova Coders",
           url: "https://novacoders.in/about",
           description:
-            "Nova Coders is an MSME-registered tech community empowering developers through hands-on learning and community-driven mentorship.",
+            "Nova Coders is an Aligarh-based software development and AI automation agency helping businesses grow and supporting a community of students and developers.",
           mainEntity: {
             "@type": "Organization",
             name: "Nova Coders",
             url: "https://novacoders.in",
             foundingDate: "2024",
             description:
-              "Student-led innovation hub building the next generation of tech leaders.",
+              "A software development and AI automation agency with an active technology community.",
           },
         }}
       />
@@ -85,7 +85,11 @@ const About = () => {
             </div>
           }
         >
-          <MissionVision />
+          <MissionVision
+            sectionDescription="We believe technology should make everyday work easier for businesses and create better learning opportunities for people. Our purpose is to bring businesses, technology and talent together."
+            missionDescription="To make technology simple, affordable and accessible for businesses of all sizes. We aim to solve real business challenges through practical digital solutions while helping students and developers gain hands-on experience through industry-focused projects, workshops and mentorship."
+            visionDescription="To become a trusted technology partner for businesses and a leading community for future innovators. We envision a future where businesses can easily adopt modern technology and young talent can turn their skills into meaningful solutions that benefit society."
+          />
         </Suspense>
       </section>
 
@@ -107,8 +111,9 @@ const About = () => {
               </span>
             </h2>
             <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-              From a small group of passionate developers to a thriving
-              community of innovators
+              From a student-led technology community to a software development
+              and AI automation agency, our journey is built on learning,
+              collaboration and solving real-world problems.
             </p>
           </motion.div>
 
@@ -174,7 +179,7 @@ const About = () => {
       </section>
 
       {/* Optimized Team Section */}
-      <section className="py-16 px-6 md:px-10 lg:px-20">
+      {/* <section className="py-16 px-6 md:px-10 lg:px-20">
         <motion.div
           className="max-w-6xl mx-auto"
           variants={containerVariants}
@@ -190,8 +195,9 @@ const About = () => {
               </span>
             </h2>
             <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-              The passionate individuals behind Nova Coders, driving innovation
-              and community growth
+              Meet the people behind Nova Coders who work together to solve
+              business challenges, build digital solutions and support our
+              growing technology community.
             </p>
           </motion.div>
 
@@ -222,7 +228,7 @@ const About = () => {
             ))}
           </motion.div>
         </motion.div>
-      </section>
+      </section> */}
       <Suspense fallback={<SectionFallback />}>
         <Highlight />
       </Suspense>

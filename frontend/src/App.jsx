@@ -21,7 +21,7 @@ function App() {
   }, [location.pathname]);
 
   return (
-    <div>
+    <div className="bg-slate-950">
       <Navbar />
       <MainRoutes />
       <Footer />

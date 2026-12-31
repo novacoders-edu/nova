@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import HeroSection from "../components/HeroSection";
 import useScrollRestoration from "../hooks/useScrollRestoration";
 import SEO from "../components/SEO";
@@ -8,12 +8,53 @@ import SEO from "../components/SEO";
 const AboutSection      = React.lazy(() => import("../components/AboutSection"));
 const MissionVision     = React.lazy(() => import("../components/MissionVision"));
 const ServicesSection   = React.lazy(() => import("../components/ServiceSection"));
+const AIAutomation      = React.lazy(() => import("../components/AIAutomation"));
+const BusinessProblemsSection = React.lazy(() => import("../components/BusinessProblemsSection"));
 const Partners          = React.lazy(() => import("../components/Partners"));
 const ContactFormSection = React.lazy(() => import("../components/ContactFormSection"));
 const JoinNow           = React.lazy(() => import("../components/JoinNow"));
 
 // Minimal height placeholder so layout doesn't jump
 const SectionFallback = () => <div className="min-h-[200px]" />;
+
+const ViewportLazySection = ({ component: Component }) => {
+  const sectionRef = useRef(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
+    if (!("IntersectionObserver" in window)) {
+      setShouldLoad(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setShouldLoad(true);
+        observer.disconnect();
+      },
+      { rootMargin: "500px 0px" },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={sectionRef}>
+      {shouldLoad ? (
+        <Suspense fallback={<SectionFallback />}>
+          <Component />
+        </Suspense>
+      ) : (
+        <SectionFallback />
+      )}
+    </div>
+  );
+};
 
 const Home = () => {
   useScrollRestoration("home");
@@ -56,25 +97,14 @@ const Home = () => {
       <HeroSection />
 
       {/* Everything below the fold is lazy */}
-      <Suspense fallback={<SectionFallback />}>
-        <AboutSection />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <MissionVision />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <ServicesSection />
-      </Suspense>
-    
-      <Suspense fallback={<SectionFallback />}>
-        <Partners />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <ContactFormSection />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <JoinNow />
-      </Suspense>
+      <ViewportLazySection component={AboutSection} />
+      <ViewportLazySection component={MissionVision} />
+      <ViewportLazySection component={ServicesSection} />
+      <ViewportLazySection component={AIAutomation} />
+      <ViewportLazySection component={BusinessProblemsSection} />
+      <ViewportLazySection component={Partners} />
+      <ViewportLazySection component={ContactFormSection} />
+      <ViewportLazySection component={JoinNow} />
     </div>
   );
 };

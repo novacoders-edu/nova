@@ -1,10 +1,31 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { authAPI } from "../api/api";
 
+const readStoredAuth = () => {
+  if (typeof window === "undefined") {
+    return { isAuthenticated: false, user: null, token: null };
+  }
+
+  const token = window.localStorage.getItem("auth_token");
+  const storedUser = window.localStorage.getItem("auth_user");
+
+  if (!token || !storedUser) {
+    return { isAuthenticated: false, user: null, token: null };
+  }
+
+  try {
+    const user = JSON.parse(storedUser);
+    if (!user || typeof user !== "object") throw new Error("Invalid stored user");
+    return { isAuthenticated: true, user, token };
+  } catch {
+    window.localStorage.removeItem("auth_token");
+    window.localStorage.removeItem("auth_user");
+    return { isAuthenticated: false, user: null, token: null };
+  }
+};
+
 const initialState = {
-  isAuthenticated: false,
-  user: null,
-  token: localStorage.getItem('auth_token') || null,
+  ...readStoredAuth(),
   loading: false,
   error: null,
 };
@@ -84,13 +105,11 @@ const authSlice = createSlice({
       localStorage.setItem('auth_user', JSON.stringify(state.user));
     },
     initializeAuth: (state) => {
-      const token = localStorage.getItem('auth_token');
-      const user = localStorage.getItem('auth_user');
-      if (token && user) {
-        state.isAuthenticated = true;
-        state.token = token;
-        state.user = JSON.parse(user);
-      }
+      const storedAuth = readStoredAuth();
+      state.isAuthenticated = storedAuth.isAuthenticated;
+      state.token = storedAuth.token;
+      state.user = storedAuth.user;
+      state.loading = false;
     },
   },
   extraReducers: (builder) => {

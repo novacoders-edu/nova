@@ -16,6 +16,13 @@ const categoryStyles = {
   blockchain: "bg-orange-500/20 text-orange-300",
 };
 
+const categoryLabels = {
+  web: "Web Development",
+  mobile: "Mobile",
+  "ai/ml": "AI & Machine Learning",
+  blockchain: "Blockchain",
+};
+
 const ProjectCard = memo(({
   title,
   description,
@@ -24,8 +31,9 @@ const ProjectCard = memo(({
   githubUrl,
   liveUrl,
   category,
+  categoryLabel,
   teamSize,
-  status = "completed",
+  status,
 }) => {
   const [imgError, setImgError] = useState(false);
 
@@ -34,6 +42,16 @@ const ProjectCard = memo(({
     "bg-gray-400/20 text-gray-300 border-gray-400/50";
   const categoryClass =
     categoryStyles[category?.toLowerCase()] || "bg-gray-500/20 text-gray-300";
+  const displayedStatus =
+    status?.toLowerCase() === "in-progress"
+      ? "In Progress"
+      : status?.toLowerCase() === "completed"
+        ? "Completed"
+        : status;
+  const displayedCategory =
+    categoryLabel ||
+    categoryLabels[category?.toLowerCase()] ||
+    category?.toUpperCase();
 
   return (
     <motion.div
@@ -46,7 +64,7 @@ const ProjectCard = memo(({
 
       {/* ── Image ─────────────────────────────────────────────────────────── */}
       <div className="relative overflow-hidden h-48 flex-shrink-0">
-        {!imgError ? (
+        {image && !imgError ? (
           <LazyImage
             src={image}
             alt={title}
@@ -64,16 +82,18 @@ const ProjectCard = memo(({
 
         {/* status + category badges */}
         <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
-          <span
-            className={`text-xs font-medium px-2.5 py-1 rounded-full border backdrop-blur-sm ${statusClass}`}
-          >
-            {status}
-          </span>
+          {displayedStatus && (
+            <span
+              className={`text-xs font-medium px-2.5 py-1 rounded-full border backdrop-blur-sm ${statusClass}`}
+            >
+              {displayedStatus}
+            </span>
+          )}
           {category && (
             <span
               className={`text-xs font-medium px-2.5 py-1 rounded-full backdrop-blur-sm ${categoryClass}`}
             >
-              {category.toUpperCase()}
+              {displayedCategory}
             </span>
           )}
         </div>
@@ -129,7 +149,9 @@ const ProjectCard = memo(({
           <div className="mb-5">
             <div className="flex items-center gap-1.5 mb-2">
               <FaCode className="w-3 h-3 text-cyan-400" />
-              <span className="text-xs text-gray-500 font-medium">Stack</span>
+              <span className="text-xs text-gray-500 font-medium">
+                Technology Stack
+              </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {technologies.slice(0, 4).map((tech, i) => (
@@ -159,7 +181,7 @@ const ProjectCard = memo(({
               className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-cyan-400 transition-colors"
             >
               <FaGithub className="w-4 h-4" />
-              <span>Code</span>
+              <span>View Code</span>
             </a>
           )}
           {liveUrl && (

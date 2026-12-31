@@ -3,17 +3,32 @@ import { Link } from "react-router-dom";
 
 const ServiceCard = ({ imageSrc, title, description, buttonLink, icon }) => (
   <div
-    className="relative group bg-gradient-to-br from-[#162636]/80 to-[#222c25]/80
+    className="relative 
                 border border-teal-700/80 rounded-xl p-6 sm:p-8
                 flex flex-col items-center text-center shadow-xl
                 backdrop-blur-md transition-all duration-300
-                hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)]
-                hover:border-cyan-400/90 hover:bg-teal-900/90
-                max-w-md mx-auto"
+                hover:scale-[1.02]
+                 hover:shadow-[0_0_10px_rgba(59,130,246,0.3)]
+                max-w-md mx-auto"  
+  style={{
+    background: `
+      radial-gradient(
+        ellipse at 0% 0%,
+        rgba(103, 232, 249, 0.10),
+        transparent 20%
+      ),
+    `,
+    boxShadow: `
+      0 12px 40px rgba(0, 0, 0, 0.25),
+      0 0 25px rgba(34, 211, 238, 0.04),
+      inset 1px 1px 2px rgba(255, 255, 255, 0.32),
+      inset -1px -1px 2px rgba(103, 232, 249, 0.12),
+      inset 0 0 24px rgba(56, 189, 248, 0.04)
+    `,}}
   >
     {/* Service Image/Icon */}
     <div
-      className="w-16 h-16 sm:w-20 sm:h-20 bg-[#112D2A] rounded-full
+      className="w-16 h-16 sm:w-20 sm:h-20 bg-[#030423] rounded-full
                   flex items-center justify-center -mt-10 mb-4 border-4 border-teal-900
                   overflow-hidden group-hover:border-cyan-500 transition-all"
     >
@@ -44,7 +59,7 @@ const ServiceCard = ({ imageSrc, title, description, buttonLink, icon }) => (
       {description}
     </p>
 
-    {/* Learn More Button */}
+    {/* Explore Service Button */}
     <Link
       to={buttonLink}
       className="mt-auto px-6 py-2 sm:py-3 rounded-full
@@ -55,17 +70,7 @@ const ServiceCard = ({ imageSrc, title, description, buttonLink, icon }) => (
                  flex items-center space-x-2 outline-none ring-0
                  group-hover:ring-2 group-hover:ring-cyan-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)]"
     >
-      <span>More Info</span>
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-4 w-4"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={2}
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-      </svg>
+      <span>Explore Service ↗</span>
     </Link>
   </div>
 );

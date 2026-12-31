@@ -1,6 +1,6 @@
-import React, { useContext } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { DataContext } from "../../context/DataProvider";
+import useData from "../../hooks/useData";
 import WinnerCart from "../ui/WinnerCart";
 import { Trophy, Users, Zap, Award } from "lucide-react";
 
@@ -97,7 +97,7 @@ const renderPodiumCard = (winner, podiumIdx) => {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 const HackGear2 = () => {
-  const { hackgear2 = [] } = useContext(DataContext);
+  const { hackgear2 = [] } = useData();
   const podiumWinners = PODIUM_ORDER.map((i) => hackgear2[i] ?? null);
 
   return (

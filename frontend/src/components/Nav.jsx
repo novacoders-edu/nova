@@ -3,16 +3,10 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import LogoutButton from "./LogoutButton";
 import { ChevronDown } from "lucide-react";
-
-
-const moreMenuItems = [
-  { name: "Events", path: "/events" },
-  { name: "Hackathons", path: "/hackathon-highlights" },
-  { name: "careers", path: "/careers" },
-  { name: "Verify Certificate", path: "/verify-certificate" },
-];
+import useData from "../hooks/useData";
 
 const Navbar = () => {
+  const { navigationContent, moreMenuItems } = useData();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileHomeDropdownOpen, setMobileHomeDropdownOpen] = useState(false);
@@ -37,15 +31,15 @@ const Navbar = () => {
       className={`fixed top-0 left-0 right-0 z-50  transition-all ${
         scrolled ? "backdrop-blur bg-slate-900/80 shadow-lg" : "bg-transparent"
       }`}
-      aria-label="Main navigation"
+      aria-label={navigationContent.ariaLabel}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`flex justify-between items-center ${scrolled ? "h-14" : "h-16"}`}>
           <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="flex items-center">
-              <img className="h-10 w-auto" src="/logo.png" alt="Nova Coders logo" />
+            <Link to={navigationContent.homeUrl} className="flex items-center">
+              <img className="h-10 w-auto" src={navigationContent.logoSrc} alt={navigationContent.logoAlt} />
               <span className="ml-3 text-xl font-bold font-roboto bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-400 bg-clip-text text-transparent">
-                Nova Coders
+                {navigationContent.brandName}
               </span>
             </Link>
           </div>
@@ -53,7 +47,7 @@ const Navbar = () => {
 
           <div className="hidden md:flex space-x-8 items-center">
           <NavLink
-            to="/"
+            to={navigationContent.homeUrl}
             className={({ isActive }) =>
               `px-3 py-2 rounded-md transition-all duration-200 ${
                 isActive
@@ -62,36 +56,36 @@ const Navbar = () => {
               }`
             }
           >
-            Home
+            {navigationContent.homeLabel}
           </NavLink>
          
-            <NavLink to="/about" className={({ isActive }) =>
+            <NavLink to={navigationContent.aboutUrl} className={({ isActive }) =>
               `hover:text-emerald-400 transition-colors ${
                 isActive ? "text-emerald-500 font-semibold" : ""
               }`
             }>
-              About
+              {navigationContent.aboutLabel}
             </NavLink>
-            <NavLink to="/services" className={({ isActive }) =>
+            <NavLink to={navigationContent.servicesUrl} className={({ isActive }) =>
               `hover:text-emerald-400 transition-colors ${
                 isActive ? "text-emerald-500 font-semibold" : ""
               }`
             }>
-              Services
+              {navigationContent.servicesLabel}
             </NavLink>
-            <NavLink to="/portfolio" className={({ isActive }) =>
+            <NavLink to={navigationContent.portfolioUrl} className={({ isActive }) =>
               `hover:text-emerald-400 transition-colors ${
                 isActive ? "text-emerald-500 font-semibold" : ""
               }`
             }
           >
-            Portfolio
+            {navigationContent.portfolioLabel}
           </NavLink>
 
           {/* More Dropdown */}
           <div className="relative group">
             <button className="inline-flex items-center gap-1 px-3 py-2 rounded-md text-slate-100 hover:text-emerald-400 hover:bg-slate-700/30 transition-all duration-200 focus:outline-none">
-              <span>More</span>
+              <span>{navigationContent.moreLabel}</span>
               <ChevronDown className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180" />
             </button>
             <div className="absolute right-0 z-10 mt-0 w-56 overflow-hidden rounded-md bg-slate-800 shadow-lg py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
@@ -112,7 +106,7 @@ const Navbar = () => {
           </div>
 
           <NavLink
-            to="/contact"
+            to={navigationContent.contactUrl}
             className={({ isActive }) =>
               `px-3 py-2 rounded-md transition-all duration-200 ${
                 isActive
@@ -121,12 +115,12 @@ const Navbar = () => {
               }`
             }
           >
-            Contact
+            {navigationContent.contactLabel}
           </NavLink>
 
           {isAuthenticated && (user?.role === 'admin' || user?.email?.includes('admin') || user?.isAdmin) && (
             <NavLink
-              to="/admin"
+              to={navigationContent.adminUrl}
               className={({ isActive }) =>
                 `px-3 py-2 rounded-md transition-all duration-200 ${
                   isActive
@@ -135,7 +129,7 @@ const Navbar = () => {
                 }`
               }
             >
-              Admin
+              {navigationContent.adminLabel}
             </NavLink>
           )}
 
@@ -145,7 +139,7 @@ const Navbar = () => {
             <button
               onClick={() => setIsOpen((s) => !s)}
               className="text-gray-300 hover:text-white focus:outline-none"
-              aria-label="Toggle navigation menu"
+              aria-label={navigationContent.toggleMenuLabel}
               aria-expanded={isOpen}
             >
               <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -166,31 +160,31 @@ const Navbar = () => {
          
 
           <Link
-            to="/"
+            to={navigationContent.homeUrl}
             className="block px-3 py-2 rounded hover:bg-slate-800 transition-all duration-150 text-slate-100 hover:text-emerald-400"
           >
-            Home
+            {navigationContent.homeLabel}
           </Link>
 
           <Link
-            to="/about"
+            to={navigationContent.aboutUrl}
             className="block px-3 py-2 rounded hover:bg-slate-800 transition-all duration-150 text-slate-100 hover:text-emerald-400"
           >
-            About Us
+            {navigationContent.aboutMobileLabel}
           </Link>
 
           <Link
-            to="/services"
+            to={navigationContent.servicesUrl}
             className="block px-3 py-2 rounded hover:bg-slate-800 transition-all duration-150 text-slate-100 hover:text-emerald-400"
           >
-            Services
+            {navigationContent.servicesLabel}
           </Link>
 
           <Link
-            to="/portfolio"
+            to={navigationContent.portfolioUrl}
             className="block px-3 py-2 rounded hover:bg-slate-800 transition-all duration-150 text-slate-100 hover:text-emerald-400"
           >
-            Portfolio
+            {navigationContent.portfolioLabel}
           </Link>
 
 
@@ -200,7 +194,7 @@ const Navbar = () => {
               onClick={() => setMobileHomeDropdownOpen(!mobileHomeDropdownOpen)}
               className="w-full text-left flex items-center justify-between px-3 py-2 rounded hover:bg-slate-800 transition-all duration-150 text-slate-100 hover:text-emerald-400"
             >
-              <span>More</span>
+              <span>{navigationContent.moreLabel}</span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
                   mobileHomeDropdownOpen ? "rotate-180" : ""
@@ -223,18 +217,18 @@ const Navbar = () => {
             )}
           </div>
              <Link
-            to="/contact"
+            to={navigationContent.contactUrl}
             className="block px-3 py-2 rounded hover:bg-slate-800 transition-all duration-150 text-slate-100 hover:text-emerald-400"
           >
-            Contact
+            {navigationContent.contactLabel}
           </Link>
 
           {isAuthenticated && (user?.role === 'admin' || user?.email?.includes('admin') || user?.isAdmin) && (
             <Link
-              to="/admin"
+              to={navigationContent.adminUrl}
               className="block px-3 py-2 rounded hover:bg-slate-800 transition-all duration-150 text-slate-100 hover:text-emerald-400"
             >
-              Admin
+              {navigationContent.adminLabel}
             </Link>
           )}
         </div>

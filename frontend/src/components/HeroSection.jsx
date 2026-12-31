@@ -2,16 +2,19 @@ import React, { useMemo, Suspense, useState, useEffect } from "react";
 import Button from "./ui/Button";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import LazyJoinCommunityForm from "./LazyJoinCommunityForm";
-import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 // Lazy-load heavier visual components to reduce initial bundle size
+const HyperspeedFallback = () => (
+  <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-900/20 via-slate-900 to-slate-900"></div>
+  </div>
+);
+
 const Hyperspeed = React.lazy(() => 
   import("./Hyperspeed").catch(error => {
     console.error('Failed to load Hyperspeed component:', error);
-    // Return a fallback component
-    return { default: () => null };
+    return { default: HyperspeedFallback };
   })
 );
 const KeyStats = React.lazy(() => import("./KeyStats"));
@@ -19,12 +22,15 @@ const KeyStats = React.lazy(() => import("./KeyStats"));
 const HeroSection = () => {
   const [shouldLoadHyperspeed, setShouldLoadHyperspeed] = useState(false);
   const [isLowPerformanceDevice, setIsLowPerformanceDevice] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleServices = () =>{
     navigate("/services")
   }
+
+  const handleContact = () => {
+    navigate("/contact");
+  };
 
   // Detect device performance capabilities
   useEffect(() => {
@@ -90,39 +96,29 @@ const HeroSection = () => {
       {/* ✅ 3D Hyperspeed background - Load conditionally */}
       {shouldLoadHyperspeed && !isLowPerformanceDevice ? (
         <div id="lights" className="absolute inset-0 z-0">
-          <Suspense 
-            fallback={
-              <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-900/20 via-slate-900 to-slate-900"></div>
-              </div>
-            }
-          >
+          <Suspense fallback={<HyperspeedFallback />}>
             <Hyperspeed effectOptions={effectOptions} />
           </Suspense>
         </div>
       ) : (
         /* Fallback gradient for low-performance devices or while loading */
-        <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-900/20 via-slate-900 to-slate-900"></div>
-        </div>
+        <HyperspeedFallback />
       )}
 
       {/* ✅ Content Layer */}
       <motion.div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-full border border-cyan-500/30 mb-3">
         <Sparkles className="w-4 h-4 text-cyan-400" />
         <span className="text-sm font-medium text-cyan-300">
-          Empowering Minds. Building Futures.
+          Digital Solution. Smarter Businesses
         </span>
       </motion.div>
       <div className="relative z-10 px-6">
-        <h1 className="font-bitcount text-4xl md:text-6xl font-bold bg-gradient-to-b from-green-400 to-blue-500 bg-clip-text text-transparent leading-tight">
-          Empowering the Next Generation of Innovators and Tech Leaders
+        <h1 className="font-roboto-slab text-4xl md:text-6xl font-bold bg-gradient-to-b from-green-400 to-blue-500 bg-clip-text text-transparent leading-tight">
+        Building Digital Solutions That Move Your Business Forward
         </h1>
 
         <p className="font-roboto mt-6 text-base md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
-          Nova Coders is a vibrant student-driven tech community in Aligarh
-          dedicated to shaping future innovators. We empower learners to explore
-          cutting-edge technologies.
+          We are building modern websites, powerful web application, and AI-driven solution that help businesses grow, operate efficiently, and stay ahead in the digital world.
         </p>
 
         {/* ✅ Call-to-Action Buttons */}
@@ -130,9 +126,9 @@ const HeroSection = () => {
           <Button
             className="justify-center"
             variant="secondary"
-            onClick={() => setIsModalOpen(true)}
+            onClick={handleContact}
           >
-            Join the Community <span className="text-2xl">&#8594;</span>
+            Get Free Consultation <span className="text-2xl">&#8594;</span>
           </Button>
 
           <Button
@@ -151,57 +147,6 @@ const HeroSection = () => {
         </div>
       </div>
 
-      {/* Join Community Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
-            onClick={() => setIsModalOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="relative w-full h-full bg-slate-950 overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Close Button */}
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="absolute top-0 right-0 z-10 m-4 p-3 bg-red-600 hover:bg-red-700 text-white rounded-full transition-colors duration-200 flex items-center justify-center"
-                aria-label="Close modal"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-
-              {/* Form Content */}
-              <div className="w-full flex items-center justify-center p-4">
-                <div className="w-full max-w-6xl">
-                  <LazyJoinCommunityForm />
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };

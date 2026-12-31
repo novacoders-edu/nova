@@ -10,6 +10,7 @@ const SEO = ({
   canonicalUrl,
   ogImage,
   ogType = 'website',
+  titleIsComplete = false,
   structuredData,
 }) => {
   const { pathname } = useLocation();
@@ -20,7 +21,11 @@ const SEO = ({
     'Nova Coders is an MSME-registered tech community and service provider empowering developers through hackathons, workshops, and real-world projects in India.';
   const defaultImage = `${BASE_URL}/OG-image.jpeg`;
 
-  const seoTitle       = title ? `${title} | ${siteName}` : defaultTitle;
+  const seoTitle       = title
+    ? titleIsComplete
+      ? title
+      : `${title} | ${siteName}`
+    : defaultTitle;
   const seoDescription = description || defaultDescription;
   const seoImage       = ogImage ? `${BASE_URL}${ogImage}` : defaultImage;
   // Auto-generate canonical from current path if not explicitly provided

@@ -1,36 +1,60 @@
-import React, { useContext, useState, useEffect } from "react";
+import React from "react";
+import useData from "../hooks/useData";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { DataContext } from "../context/DataProvider";
+import { useNavigate } from "react-router-dom";
 import ServiceCard from "../components/ServiceCard";
-import EventCard from "../components/EventCard";
 import Button from "../components/ui/Button";
-import { HashLink } from "react-router-hash-link";
 import SEO from "../components/SEO";
 
 
+const trustPoints = [
+  {
+    number: "01",
+    title: "MSME Registered",
+    description: "Registered Indian Enterprise",
+  },
+  {
+    number: "02",
+    title: "Business Solutions",
+    description: "Built Around Your Needs",
+  },
+  {
+    number: "03",
+    title: "Tech Community",
+    description: "Learning & Growing Together",
+  },
+];
 
-// Animated Counter Component
-const AnimatedCounter = ({ end, duration = 2000 }) => {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    let startTime;
-    const startCount = (timestamp) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      setCount(Math.floor(progress * end));
-      if (progress < 1) {
-        requestAnimationFrame(startCount);
-      }
-    };
-    requestAnimationFrame(startCount);
-  }, [end, duration]);
-
-  return <span>{count.toLocaleString()}</span>;
-};
+const communityHighlights = [
+  {
+    title: "Hackathons & Innovation",
+    description:
+      "We organise hackathons like Hack Gear where participants work together to solve real-world problems and turn their ideas into working solutions.",
+    image:
+      "https://ik.imagekit.io/novacoders/Photos/IMG_20250503_093659.jpg?updatedAt=1760639131355&tr=f-webp,q-80,w-800",
+    alt: "Participants attending the Hack Gear 1.0 event in Aligarh",
+  },
+  {
+    title: "Workshops & Technical Learning",
+    description:
+      "We conduct practical workshops and technical sessions on web development, artificial intelligence, cloud computing and emerging technologies.",
+    image:
+      "https://ik.imagekit.io/novacoders/Photos/IMG-20251011-WA0042.jpg?updatedAt=1760639131271&tr=f-webp,q-80,w-800",
+    alt: "Nova Coders participants and organisers at a technical community event",
+  },
+  {
+    title: "Mentorship & Collaboration",
+    description:
+      "We connect learners, developers and mentors through knowledge sharing, team activities and practical project experience.",
+    image:
+      "https://ik.imagekit.io/novacoders/Photos/IMG-20251011-WA0013.jpg?updatedAt=1760639131382&tr=f-webp,q-80,w-800",
+    alt: "Nova Coders members collaborating around a laptop",
+  },
+];
 
 const Services = () => {
-  const { services, events, whyChooseUs } = useContext(DataContext);
+  const { services, whyChooseUs } = useData();
+  const navigate = useNavigate();
 
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 300], [0, -50]);
@@ -87,7 +111,7 @@ const Services = () => {
     <div className="min-h-screen bg-gradient-to-br from-[#030712] via-[#0c1329] to-[#232a46]">
       <SEO 
         title="Services"
-        description="Nova Coders offers web development, app development, UI/UX design, AI solutions, and tech mentorship for students and startups."
+        description="Explore Nova Coders' practical business technology services, from website and software development to AI automation, local SEO, branding, and ongoing support."
         canonicalUrl="https://novacoders.in/services"
         structuredData={{
           "@context": "https://schema.org",
@@ -98,7 +122,19 @@ const Services = () => {
             "name": "Nova Coders",
             "url": "https://novacoders.in"
           },
-          "serviceType": ["Web Development", "App Development", "UI/UX Design", "AI Solutions", "Tech Mentorship"],
+          "serviceType": [
+            "Website Design & Development",
+            "Custom Software Development",
+            "AI Automation & AI Agents",
+            "Website Redesign",
+            "SEO & Local SEO",
+            "Google Business & Digital Presence",
+            "Logo & Brand Design",
+            "Social Media & Graphic Design",
+            "Maintenance & Support",
+            "App Development",
+            "UI/UX Design"
+          ],
           "areaServed": "IN",
           "url": "https://novacoders.in/services"
         }}
@@ -107,7 +143,7 @@ const Services = () => {
       {/* Enhanced Hero Section */}
       <section className="relative pt-20 pb-16 px-6 md:px-10 lg:px-20 overflow-hidden">
         {/* Animated Background Elements */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+        <div className="absolute inset-0"></div>
         
         {/* Floating Orbs */}
         <motion.div
@@ -151,119 +187,85 @@ const Services = () => {
         />
 
         <motion.div
-          className="relative z-10 max-w-6xl mx-auto text-center"
+          className="relative z-10 mx-auto max-w-7xl"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
           style={{ y }}
         >
-          <motion.div
-            className="inline-block mb-6"
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            <h1 className="text-4xl md:text-6xl font-bold">
-              Our{" "}
-              <motion.span 
-                className="bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent"
-                animate={{
-                  backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                style={{
-                  backgroundSize: "200% 200%",
-                }}
+          <div className="mx-auto w-full max-w-5xl items-center px-1 text-center sm:px-4">
+            <div className="text-center">
+              <motion.span
+                className="mb-5 inline-flex max-w-full rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-center text-xs font-semibold tracking-wide text-cyan-200 sm:mb-6 sm:px-4 sm:py-2 sm:text-sm"
+                variants={itemVariants}
               >
-                Services
+                Technology • Business • Community
               </motion.span>
-            </h1>
-          </motion.div>
 
-          <motion.p
-            className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed mb-8"
-            variants={itemVariants}
-          >
-            Comprehensive tech solutions and learning opportunities designed to
-            accelerate your journey in the world of technology and innovation.
-          </motion.p>
+              <motion.h1
+                className="mb-5 text-3xl font-bold leading-tight text-white sm:mb-6 sm:text-5xl lg:text-6xl"
+                variants={itemVariants}
+              >
+                Digital Solutions That Help <br className="hidden sm:block" />
+                <span className="bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent">
+                  Businesses Grow
+                </span>
+              </motion.h1>
 
-          {/* Animated Stats */}
+              <motion.p
+                className="mx-auto mb-7 max-w-3xl text-base leading-relaxed text-gray-300 sm:text-lg md:text-xl"
+                variants={itemVariants}
+              >
+                We help businesses grow through websites, custom software and AI
+                automation while empowering students and developers through
+                practical learning, collaboration and innovation.
+              </motion.p>
+
+              <motion.div
+                className="flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center sm:gap-4"
+                variants={itemVariants}
+              >
+                <Button
+                  variant="secondary"
+                  className="w-full text-base sm:w-auto sm:text-lg"
+                  onClick={() =>
+                    document
+                      .getElementById("services-section")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                >
+                  Explore Services →
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full text-base sm:w-auto sm:text-lg"
+                  onClick={() => navigate("/contact")}
+                >
+                  Get Free Consultation ↗
+                </Button>
+              </motion.div>
+            </div>
+          </div>
+
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12"
+            className="mt-12 grid gap-4 md:grid-cols-3"
             variants={containerVariants}
           >
-            <motion.div
-              className="text-center"
-              variants={itemVariants}
-              whileHover={{ scale: 1.05 }}
-            >
-              <div className="text-3xl md:text-4xl font-bold text-cyan-400 mb-2">
-                <AnimatedCounter end={500} />+
-              </div>
-              <div className="text-gray-300">Projects Delivered</div>
-            </motion.div>
-            <motion.div
-              className="text-center"
-              variants={itemVariants}
-              whileHover={{ scale: 1.05 }}
-            >
-              <div className="text-3xl md:text-4xl font-bold text-purple-400 mb-2">
-                <AnimatedCounter end={1000} />+
-              </div>
-              <div className="text-gray-300">Happy Clients</div>
-            </motion.div>
-            <motion.div
-              className="text-center"
-              variants={itemVariants}
-              whileHover={{ scale: 1.05 }}
-            >
-              <div className="text-3xl md:text-4xl font-bold text-green-400 mb-2">
-                <AnimatedCounter end={50} />+
-              </div>
-              <div className="text-gray-300">Expert Team</div>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-            variants={itemVariants}
-          >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Button
-                variant="secondary"
-                className="text-lg px-8 py-4"
-                onClick={() =>
-                  window.scrollTo({
-                    top:
-                      document.getElementById("services-section").offsetTop - 100,
-                    behavior: "smooth",
-                  })
-                }
+            {trustPoints.map((point) => (
+              <motion.div
+                key={point.number}
+                className="flex items-start gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-sm"
+                variants={itemVariants}
               >
-                Explore Services 🚀
-              </Button>
-            </motion.div>
-            <HashLink 
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              to={"/portfolio#events"}
-            >
-              <Button
-                variant="outline"
-                className="text-lg px-8 py-4"
-                
-              
-              >
-                View Events
-              </Button>
-            </HashLink>
+                <span className="font-mono text-sm font-bold text-cyan-300">
+                  {point.number}
+                </span>
+                <div>
+                  <h2 className="font-semibold text-white">{point.title}</h2>
+                  <p className="mt-1 text-sm text-gray-400">{point.description}</p>
+                </div>
+              </motion.div>
+            ))}
           </motion.div>
         </motion.div>
       </section>
@@ -286,14 +288,14 @@ const Services = () => {
               whileInView={{ scale: [0.8, 1], opacity: [0, 1] }}
               transition={{ duration: 0.6 }}
             >
-              What We{" "}
+              Our{" "}
               <span className="bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent">
-                Offer
+                Services
               </span>
             </motion.h2>
             <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-              Cutting-edge solutions and comprehensive training programs
-              tailored for modern developers
+              Practical websites, software and AI solutions planned around
+              your business needs.
             </p>
           </motion.div>
 
@@ -337,37 +339,56 @@ const Services = () => {
               </span>
             </h2>
             <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-              We combine innovation, community, and real-world experience to
-              deliver exceptional results
+              We bring together business understanding, technical skills and a
+              growing developer community to deliver practical solutions for
+              everyday challenges.
             </p>
           </motion.div>
 
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
-            variants={containerVariants}
-          >
-            {whyChooseUs.map((item, index) => (
-              <motion.div
-                key={index}
-                className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.3)] text-center group"
-                variants={parallaxVariants}
-                whileHover={{
-                  y: -10,
-                  transition: { duration: 0.3 },
-                }}
-              >
-                <div className="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">
-                  {item.icon}
-                </div>
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-300 transition-colors duration-300">
-                  {item.title}
-                </h3>
-                <p className="text-gray-300 text-sm leading-relaxed">
-                  {item.description}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
+          <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+            <motion.div
+              className="grid grid-cols-1 gap-5 sm:grid-cols-2"
+              variants={containerVariants}
+            >
+              {whyChooseUs.map((item) => (
+                <motion.div
+                  key={item.title}
+                  className="group rounded-2xl border border-white/10 bg-white/5 p-6 text-center backdrop-blur-sm transition-all duration-300 hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.3)]"
+                  variants={parallaxVariants}
+                  whileHover={{
+                    y: -8,
+                    transition: { duration: 0.3 },
+                  }}
+                >
+                  <div className="mb-4 text-4xl transition-transform duration-300 group-hover:scale-110">
+                    {item.icon}
+                  </div>
+                  <h3 className="mb-3 text-xl font-bold text-white transition-colors duration-300 group-hover:text-cyan-300">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-gray-300">
+                    {item.description}
+                  </p>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            <motion.div
+              className="relative overflow-hidden rounded-3xl border border-white/10 shadow-2xl shadow-blue-950/40"
+              variants={itemVariants}
+            >
+              <img
+                src="https://ik.imagekit.io/novacoders/Photos/DSC08079.jpg"
+                alt="Nova Coders team members standing together at a community event"
+                className="h-[360px] w-full object-cover sm:h-[460px]"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+              <p className="absolute bottom-5 left-5 text-sm font-semibold text-white sm:text-base">
+                A team built around collaboration and learning
+              </p>
+            </motion.div>
+          </div>
         </motion.div>
       </section>
 
@@ -389,7 +410,8 @@ const Services = () => {
               </span>
             </h2>
             <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-              Our proven process ensures successful project delivery every time
+              A clear, collaborative process from the first discussion through
+              delivery and support.
             </p>
           </motion.div>
 
@@ -401,26 +423,26 @@ const Services = () => {
               {[
                 {
                   step: "01",
-                  title: "Discovery",
-                  description: "We understand your requirements, goals, and challenges through detailed consultation.",
+                  title: "Understand Your Business",
+                  description: "We learn about your goals, users, daily workflows and challenges before recommending a solution.",
                   icon: "🔍"
                 },
                 {
                   step: "02", 
-                  title: "Planning",
-                  description: "Create a comprehensive roadmap with timelines, milestones, and deliverables.",
+                  title: "Planning & Quotation",
+                  description: "We define the scope, timeline and a clear quotation based on your requirements.",
                   icon: "📋"
                 },
                 {
                   step: "03",
-                  title: "Development",
-                  description: "Execute the plan with agile methodology, regular updates, and quality assurance.",
+                  title: "Design & Development",
+                  description: "We create the agreed design and develop the solution, sharing progress for your feedback.",
                   icon: "⚡"
                 },
                 {
                   step: "04",
-                  title: "Launch & Support",
-                  description: "Deploy your solution and provide ongoing support to ensure continued success.",
+                  title: "Delivery & Support",
+                  description: "We test and deliver the solution, then provide support based on the agreed requirements.",
                   icon: "🚀"
                 }
               ].map((process, index) => (
@@ -454,8 +476,8 @@ const Services = () => {
         </motion.div>
       </section>
 
-    {/* Testimonials Section */}
-      <section className="py-16 px-6 md:px-10 lg:px-20 bg-gradient-to-r from-slate-900/50 to-slate-800/50">
+      {/* Community Section */}
+      <section className="bg-gradient-to-r from-slate-900/50 to-slate-800/50 py-16 px-6 md:px-10 lg:px-20">
         <motion.div
           className="max-w-6xl mx-auto"
           variants={containerVariants}
@@ -464,14 +486,21 @@ const Services = () => {
           viewport={{ once: true }}
         >
           <motion.div className="text-center mb-16" variants={itemVariants}>
-            <h2 className="text-4xl font-bold mb-4">
-              What Our{" "}
+            <span className="mb-4 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 text-sm font-medium text-cyan-200">
+              Beyond Business
+            </span>
+            <h2 className="mb-4 text-4xl font-bold">
+              Building Solutions.{" "}
               <span className="bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent">
-                Clients Say
+                Growing Talent.
               </span>
             </h2>
-            <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-              Don't just take our word for it - hear from our satisfied clients
+            <p className="mx-auto max-w-3xl text-lg text-gray-300">
+              Nova Coders started as a technology community with a simple goal
+              of bringing people together to learn, build and grow. Today, we
+              continue that journey alongside our business services by creating
+              opportunities for students, developers and industry professionals
+              to collaborate.
             </p>
           </motion.div>
 
@@ -479,57 +508,78 @@ const Services = () => {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             variants={containerVariants}
           >
-            {[
-              {
-                name: "Sarah Johnson",
-                role: "CEO, TechStart Inc.",
-                content: "Nova Coders transformed our development process. Their expertise and dedication helped us launch our product 3 months ahead of schedule.",
-                rating: 5,
-                avatar: "👩‍💼"
-              },
-              {
-                name: "Michael Chen",
-                role: "CTO, InnovateLab",
-                content: "The training programs are exceptional. Our team's productivity increased by 40% after completing their advanced React course.",
-                rating: 5,
-                avatar: "👨‍💻"
-              },
-              {
-                name: "Emily Rodriguez",
-                role: "Founder, DataFlow",
-                content: "Outstanding support and cutting-edge solutions. They helped us scale from startup to enterprise level seamlessly.",
-                rating: 5,
-                avatar: "👩‍🔬"
-              }
-            ].map((testimonial, index) => (
+            {communityHighlights.map((community) => (
               <motion.div
-                key={index}
-                className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.3)]"
+                key={community.title}
+                className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-all duration-300 hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.3)]"
                 variants={cardVariants}
                 whileHover={{
                   y: -10,
                   transition: { duration: 0.3 },
                 }}
               >
-                <div className="flex items-center mb-4">
-                  <div className="text-3xl mr-3">{testimonial.avatar}</div>
-                  <div>
-                    <h4 className="text-white font-semibold">{testimonial.name}</h4>
-                    <p className="text-gray-400 text-sm">{testimonial.role}</p>
-                  </div>
+                <img
+                  src={community.image}
+                  alt={community.alt}
+                  className="h-56 w-full object-cover"
+                  loading="lazy"
+                />
+                <div className="p-6">
+                  <h3 className="mb-3 text-xl font-bold text-white">
+                    {community.title}
+                  </h3>
+                  <p className="leading-relaxed text-gray-300">
+                    {community.description}
+                  </p>
                 </div>
-                <div className="flex mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <span key={i} className="text-yellow-400">⭐</span>
-                  ))}
-                </div>
-                <p className="text-gray-300 italic">"{testimonial.content}"</p>
               </motion.div>
             ))}
+          </motion.div>
+
+          <motion.div
+            className="mt-10 flex flex-wrap justify-center gap-4"
+            variants={itemVariants}
+          >
+            <Button onClick={() => navigate("/events")}>
+              Explore Our Community →
+            </Button>
+            <Button variant="outline" onClick={() => navigate("/portfolio")}>
+              View Our Portfolio ↗
+            </Button>
           </motion.div>
         </motion.div>
       </section>
 
+      {/* Final Call To Action */}
+      <section className="px-6 py-16 md:px-10 lg:px-20">
+        <motion.div
+          className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 px-6 py-12 text-center shadow-2xl shadow-blue-950/30 sm:px-12"
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+        >
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(59,130,246,0.2),transparent_60%)]" />
+          <motion.div className="relative z-10" variants={itemVariants}>
+            <h2 className="mb-4 text-3xl font-bold text-white sm:text-4xl">
+              Let&apos;s Build Something Together
+            </h2>
+            <p className="mx-auto mb-8 max-w-2xl text-lg text-gray-300">
+              Whether you want to grow your business, discuss a project or
+              collaborate with our technology community, we would love to hear
+              from you.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Button onClick={() => navigate("/contact")}>
+                Get Free Consultation →
+              </Button>
+              <Button variant="outline" onClick={() => navigate("/contact")}>
+                Partner With Us ↗
+              </Button>
+            </div>
+          </motion.div>
+        </motion.div>
+      </section>
 
           {/* Events/Workshops Section */}
       {/* <section id="events-section" className="py-16 px-6 md:px-10 lg:px-20">

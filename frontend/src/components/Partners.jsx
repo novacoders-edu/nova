@@ -1,9 +1,9 @@
-import { useContext, memo } from "react";
+import { memo } from "react";
+import useData from "../hooks/useData";
 import LogoLoop from "./LogoLoop";
-import { DataContext } from "../context/DataProvider";
 
 const Partners = memo(function Partners() {
-  const { partners = [] } = useContext(DataContext);
+  const { partners = [] } = useData();
 
   return (
     <div

@@ -22,18 +22,23 @@ function CertificateVerify() {
     [verificationResult?.data?.issueDate],
   );
 
-  const verificationMessage = useMemo(
-    () => verificationResult?.message || "",
-    [verificationResult?.message],
+  const formattedEndDate = useMemo(
+    () =>
+      verificationResult?.data?.endDate
+        ? new Date(verificationResult.data.endDate).toLocaleDateString()
+        : "",
+    [verificationResult?.data?.endDate],
   );
 
   const onSubmit = async (data) => {
     setLoading(true);
     setVerificationResult(null);
     try {
-      const result = await certificateAPI.verifyCertificate(data.certificateId);
+      const result = await certificateAPI.verifyCertificate(
+        data.certificateId.trim(),
+      );
 
-      if (result.success && result.data.valid) {
+      if (result.success && result.data?.valid && result.data?.data) {
         setVerificationResult({
           valid: true,
           data: result.data.data,
@@ -56,6 +61,23 @@ function CertificateVerify() {
       setLoading(false);
     }
   };
+
+  const certificate = verificationResult?.valid
+    ? verificationResult.data
+    : null;
+  const certificateDetails = certificate
+    ? [
+        { label: "Credential type", value: certificate.certificateType },
+        { label: "Recipient", value: certificate.recipient?.name },
+        { label: "College", value: certificate.recipient?.college },
+        { label: "Department", value: certificate.department },
+        { label: "Program", value: certificate.program?.name },
+        { label: "Program type", value: certificate.program?.type },
+        { label: "Role", value: certificate.role },
+        { label: "Duration", value: certificate.duration },
+        { label: "Issued by", value: certificate.issuedBy },
+      ].filter((detail) => detail.value)
+    : [];
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white mt-16 sm:mt-20">
@@ -143,9 +165,9 @@ function CertificateVerify() {
                 whileTap={{ scale: 0.98 }}
                 className="inline-flex w-full items-center justify-center gap-2 sm:gap-3 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-slate-950 shadow-xl shadow-cyan-500/20 transition disabled:cursor-not-allowed disabled:opacity-70"
               >
-                  <span className="relative inline-flex h-8 sm:h-10 w-8 sm:w-10 items-center justify-center rounded-full bg-white/90 text-cyan-700 shadow-[0_15px_30px_rgba(6,182,212,0.25)]">
-                      <Award className="h-4 sm:h-5 w-4 sm:w-5" />
-                  </span>
+                <span className="relative inline-flex h-8 sm:h-10 w-8 sm:w-10 items-center justify-center rounded-full bg-white/90 text-cyan-700 shadow-[0_15px_30px_rgba(6,182,212,0.25)]">
+                  <Award className="h-4 sm:h-5 w-4 sm:w-5" />
+                </span>
                 {loading ? "Verifying..." : "Check Certificate"}
               </motion.button>
             </motion.form>
@@ -193,37 +215,60 @@ function CertificateVerify() {
                   </div>
                 </div>
                 {verificationResult.valid && verificationResult.data && (
-                  <div className="grid gap-3 sm:gap-4 rounded-[20px] sm:rounded-[28px] border border-white/10 bg-slate-950/90 p-3 sm:p-5 shadow-[inset_0_0_0_1px_rgba(148,163,184,0.06)]">
-                    <div className="grid gap-2 sm:gap-3 grid-cols-1 sm:grid-cols-2">
-                      <div className="rounded-2xl sm:rounded-3xl bg-slate-900/80 p-3 sm:p-4 shadow-sm shadow-black/20">
-                        <p className="text-xs uppercase tracking-[0.18em] sm:tracking-[0.22em] text-slate-400">Name</p>
-                        <p className="mt-1 sm:mt-2 text-sm sm:text-base font-semibold text-white break-words">{verificationResult.data.name}</p>
+                  <div className="rounded-[20px] border border-white/10 bg-slate-950/90 p-4 shadow-[inset_0_0_0_1px_rgba(148,163,184,0.06)] sm:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs uppercase tracking-[0.18em] text-slate-400">
+                          Certificate ID
+                        </p>
+                        <p className="mt-1 break-all font-mono text-sm font-semibold text-white sm:text-base">
+                          {certificate.certificateId}
+                        </p>
                       </div>
-                      <div className="rounded-2xl sm:rounded-3xl bg-slate-900/80 p-3 sm:p-4 shadow-sm shadow-black/20">
-                        <p className="text-xs uppercase tracking-[0.18em] sm:tracking-[0.22em] text-slate-400">College</p>
-                        <p className="mt-1 sm:mt-2 text-sm sm:text-base font-semibold text-white break-words">{verificationResult.data.college}</p>
-                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                        Verified
+                      </span>
                     </div>
-                    <div className="grid gap-2 sm:gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                      <div className="rounded-2xl sm:rounded-3xl bg-slate-900/80 p-3 sm:p-4 shadow-sm shadow-black/20">
-                        <p className="text-xs uppercase tracking-[0.18em] sm:tracking-[0.22em] text-slate-400">Event</p>
-                        <p className="mt-1 sm:mt-2 text-xs sm:text-sm font-semibold text-white break-words">{verificationResult.data.eventName}</p>
-                      </div>
-                      <div className="rounded-2xl sm:rounded-3xl bg-slate-900/80 p-3 sm:p-4 shadow-sm shadow-black/20">
-                        <p className="text-xs uppercase tracking-[0.18em] sm:tracking-[0.22em] text-slate-400">Role</p>
-                        <p className="mt-1 sm:mt-2 text-xs sm:text-sm font-semibold text-white break-words">{verificationResult.data.role}</p>
-                      </div>
-                      <div className="rounded-2xl sm:rounded-3xl bg-slate-900/80 p-3 sm:p-4 shadow-sm shadow-black/20">
-                        <p className="text-xs uppercase tracking-[0.18em] sm:tracking-[0.22em] text-slate-400">Issued By</p>
-                        <p className="mt-1 sm:mt-2 text-xs sm:text-sm font-semibold text-white break-words">{verificationResult.data.issuedBy}</p>
-                      </div>
-                    </div>
-                    <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-cyan-500/5 via-slate-900/40 to-blue-500/5 p-3 sm:p-4 text-xs sm:text-sm text-slate-200">
+
+                    <dl className="mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+                      {certificateDetails.map(({ label, value }) => (
+                        <div
+                          key={label}
+                          className="min-w-0 border-t border-white/10 py-3"
+                        >
+                          <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">
+                            {label}
+                          </dt>
+                          <dd className="mt-1 break-words text-sm font-medium text-white">
+                            {value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <div className="mt-1 border-t border-white/10 pt-3 text-sm text-slate-200">
                       <p>
-                        <span className="font-semibold text-white">Issue Date:</span>{" "}
-                        {formattedIssueDate}
+                        <span className="font-semibold text-white">Issue date:</span>{" "}
+                        {formattedIssueDate || "Not provided"}
                       </p>
-                      <p className="text-slate-400 mt-1">
+                      {formattedEndDate && (
+                        <p className="mt-1">
+                          <span className="font-semibold text-white">End date:</span>{" "}
+                          {formattedEndDate}
+                        </p>
+                      )}
+                      {certificate.certificateUrl && (
+                        <a
+                          href={certificate.certificateUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-flex text-cyan-300 underline decoration-cyan-300/40 underline-offset-4 hover:text-cyan-200"
+                        >
+                          View certificate file
+                        </a>
+                      )}
+                      <p className="mt-1 text-xs text-slate-400">
                         This certificate is valid for presentation and authentication.
                       </p>
                     </div>

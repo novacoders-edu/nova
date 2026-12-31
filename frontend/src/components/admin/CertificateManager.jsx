@@ -1,19 +1,104 @@
 import { useRef, useState } from "react";
-import { FileUp, Loader2, Plus, Upload } from "lucide-react";
+import { ChevronDown, FileUp, Loader2, Plus, Upload } from "lucide-react";
 import { certificateAPI } from "../../api/api";
 import { notify } from "../ui/Toastify";
 
+const certificateTypes = [
+  "Internship",
+  "Employment",
+  "Participation",
+  "Achievement",
+  "Winner",
+  "Runner-up",
+  "Volunteer",
+  "Organizer",
+  "Coordinator",
+  "Mentorship",
+  "Training",
+  "Workshop",
+  "Course Completion",
+  "Community Contribution",
+  "Letter of Recommendation",
+  "Other",
+];
+
+const programTypes = [
+  "Event",
+  "Internship",
+  "Project",
+  "Training",
+  "Workshop",
+  "Community",
+  "Employment",
+  "Other",
+];
+
 const initialCertificate = {
   certificateId: "",
-  name: "",
-  email: "",
-  college: "",
-  eventName: "",
+  recipient: { name: "", email: "", college: "" },
+  certificateType: "Workshop",
+  department: "",
   role: "Participant",
+  program: { name: "", type: "Event" },
+  endDate: "",
+  duration: "",
   issueDate: "",
-  isValid: true,
   issuedBy: "Nova Coders",
+  isValid: true,
+  certificateUrl: "",
 };
+
+const inputClass =
+  "w-full rounded-xl border border-slate-700/50 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none transition-all duration-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 focus:bg-slate-950/90 hover:border-slate-600";
+
+const FormInput = ({
+  label,
+  name,
+  value,
+  onChange,
+  type = "text",
+  required = false,
+  placeholder,
+  pattern,
+}) => (
+  <label className="min-w-0 space-y-1.5 text-sm text-slate-300">
+    <span>{label}</span>
+    <input
+      name={name}
+      type={type}
+      value={value}
+      onChange={onChange}
+      required={required}
+      placeholder={placeholder}
+      pattern={pattern}
+      className={`${inputClass} min-w-0`}
+    />
+  </label>
+);
+
+const FormSelect = ({ label, name, value, onChange, options }) => (
+  <label className="min-w-0 space-y-1.5 text-sm text-slate-300">
+    <span>{label}</span>
+    <span className="relative block">
+      <select
+        name={name}
+        value={value}
+        onChange={onChange}
+        className={`${inputClass} appearance-none pr-10`}
+      >
+        {options.map((option) => (
+          <option key={option} value={option} className="bg-slate-900">
+            {option}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+        aria-hidden="true"
+      />
+    </span>
+  </label>
+);
 
 const CertificateManager = () => {
   const [certificate, setCertificate] = useState(initialCertificate);
@@ -22,11 +107,15 @@ const CertificateManager = () => {
   const fileInputRef = useRef(null);
 
   const updateCertificate = (event) => {
-    const { name, value, type, checked } = event.target;
-    setCertificate((current) => ({
-      ...current,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+    const { name, value } = event.target;
+    const [group, field] = name.split(".");
+
+    setCertificate((current) => {
+      return {
+        ...current,
+        [group]: field ? { ...current[group], [field]: value } : value,
+      };
+    });
   };
 
   const handleCreate = async (event) => {
@@ -35,15 +124,24 @@ const CertificateManager = () => {
 
     const payload = {
       ...certificate,
+      endDate: certificate.endDate || undefined,
       issueDate: certificate.issueDate || undefined,
+      duration: certificate.duration.trim() || undefined,
+      certificateUrl: certificate.certificateUrl.trim() || undefined,
     };
     const result = await certificateAPI.addCertificate(payload);
 
     if (result.success) {
-      notify.success(result.data?.message || "Certificate created successfully.");
+      notify.success(
+        result.data?.message || "Certificate created successfully.",
+      );
       setCertificate(initialCertificate);
     } else {
-      notify.error(result.error?.error || result.error?.message || "Failed to create certificate.");
+      notify.error(
+        result.error?.error ||
+          result.error?.message ||
+          "Failed to create certificate.",
+      );
     }
     setLoading(null);
   };
@@ -74,7 +172,9 @@ const CertificateManager = () => {
     setLoading("bulk");
     const result = await certificateAPI.bulkUploadCertificates(certificates);
     if (result.success) {
-      notify.success(result.data?.message || `${certificates.length} certificates uploaded.`);
+      notify.success(
+        result.data?.message || `${certificates.length} certificates uploaded.`,
+      );
       setBulkText("");
     } else {
       const details = Array.isArray(result.error?.error)
@@ -85,9 +185,6 @@ const CertificateManager = () => {
     setLoading(null);
   };
 
-  const inputClass =
-    "w-full rounded-xl border border-slate-700/50 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none transition-all duration-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 focus:bg-slate-950/90 hover:border-slate-600";
-
   return (
     <div className="grid min-w-0 gap-4 sm:gap-6 xl:grid-cols-[1.1fr_0.9fr]">
       <section className="min-w-0 rounded-2xl border border-slate-800/60 bg-slate-900/70 p-4 shadow-xl backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/20 sm:p-6">
@@ -96,72 +193,154 @@ const CertificateManager = () => {
             <Plus className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white sm:text-xl bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-300">Create certificate</h2>
-            <p className="text-xs text-slate-400 sm:text-sm mt-1">Add one certificate to the database.</p>
+            <h2 className="text-base font-bold text-white sm:text-xl">
+              Create certificate
+            </h2>
+            <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+              Add one certificate to the database.
+            </p>
           </div>
         </div>
 
-        <form onSubmit={handleCreate} className="grid min-w-0 gap-4 sm:grid-cols-2">
-          {[
-            ["certificateId", "Certificate ID", "text"],
-            ["name", "Recipient name", "text"],
-            ["email", "Recipient email", "email"],
-            ["college", "College / institution", "text"],
-            ["eventName", "Event name", "text"],
-            ["role", "Role", "text"],
-            ["issueDate", "Issue date", "date"],
-            ["issuedBy", "Issued by", "text"],
-          ].map(([name, label, type]) => (
-            <label key={name} className="space-y-1.5 text-sm text-slate-300">
-              <span>{label}</span>
-              <input
-                required={!["eventName", "issueDate", "role", "issuedBy"].includes(name)}
-                name={name}
-                type={type}
-                value={certificate[name]}
-                onChange={updateCertificate}
-                className={`${inputClass} min-w-0`}
-              />
-            </label>
-          ))}
-
-          <label className="flex items-start gap-2 text-xs text-slate-300 sm:col-span-2 sm:text-sm">
-            <input
-              name="isValid"
-              type="checkbox"
-              checked={certificate.isValid}
-              onChange={updateCertificate}
-              className="h-4 w-4 accent-emerald-400"
-            />
-            Certificate is valid and publicly verifiable
-          </label>
+        <form
+          onSubmit={handleCreate}
+          className="grid min-w-0 gap-4 sm:grid-cols-2"
+        >
+          <FormInput
+            label="Certificate ID"
+            name="certificateId"
+            value={certificate.certificateId}
+            onChange={updateCertificate}
+            required
+            placeholder="e.g., NC-001"
+            pattern="[A-Za-z0-9-]+"
+          />
+          <FormSelect
+            label="Certificate type"
+            name="certificateType"
+            value={certificate.certificateType}
+            onChange={updateCertificate}
+            options={certificateTypes}
+          />
+          <FormInput
+            label="Recipient name"
+            name="recipient.name"
+            value={certificate.recipient.name}
+            onChange={updateCertificate}
+            required
+          />
+          <FormInput
+            label="Recipient email"
+            name="recipient.email"
+            type="email"
+            value={certificate.recipient.email}
+            onChange={updateCertificate}
+            required
+          />
+          <FormInput
+            label="College / Organization"
+            name="recipient.college"
+            value={certificate.recipient.college}
+            onChange={updateCertificate}
+            required
+          />
+          <FormInput
+            label="Role / position"
+            name="role"
+            value={certificate.role}
+            onChange={updateCertificate}
+            required
+          />
+          <FormInput
+            label="Department"
+            name="department"
+            value={certificate.department}
+            onChange={updateCertificate}
+          />
+          <FormInput
+            label="Program name"
+            name="program.name"
+            value={certificate.program.name}
+            onChange={updateCertificate}
+          />
+          <FormSelect
+            label="Program type"
+            name="program.type"
+            value={certificate.program.type}
+            onChange={updateCertificate}
+            options={programTypes}
+          />
+          <FormInput
+            label="Issue date"
+            name="issueDate"
+            type="date"
+            value={certificate.issueDate}
+            onChange={updateCertificate}
+            required
+          />
+          <FormInput
+            label="End date"
+            name="endDate"
+            type="date"
+            value={certificate.endDate}
+            onChange={updateCertificate}
+          />
+          <FormInput
+            label="Duration"
+            name="duration"
+            value={certificate.duration}
+            onChange={updateCertificate}
+          />
+          <FormInput
+            label="Issued by"
+            name="issuedBy"
+            value={certificate.issuedBy}
+            onChange={updateCertificate}
+          />
+          <FormInput
+            label="Certificate file URL"
+            name="certificateUrl"
+            type="url"
+            value={certificate.certificateUrl}
+            onChange={updateCertificate}
+          />
 
           <button
             type="submit"
             disabled={loading !== null}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/30 transition-all duration-200 hover:bg-emerald-400 hover:shadow-emerald-500/50 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:col-span-2 sm:text-base"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-slate-950 transition-all duration-200 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2 sm:text-base"
           >
-            {loading === "create" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
+            {loading === "create" ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Plus className="h-5 w-5" />
+            )}
             {loading === "create" ? "Creating..." : "Create certificate"}
           </button>
         </form>
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-slate-800/60 bg-gradient-to-br from-slate-900/70 to-slate-900/50 p-4 shadow-xl backdrop-blur-sm sm:p-6 hover:border-emerald-500/20 transition-all duration-300">
+      <section className="min-w-0 rounded-2xl border border-slate-800/60 bg-gradient-to-br from-slate-900/70 to-slate-900/50 p-4 shadow-xl backdrop-blur-sm sm:p-6">
         <div className="mb-6 flex items-start gap-3">
-          <div className="shrink-0 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 p-3 text-emerald-300 border border-emerald-500/20 shadow-lg shadow-emerald-500/10">
+          <div className="shrink-0 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-emerald-300">
             <Upload className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white sm:text-xl bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-300">Bulk upload</h2>
-            <p className="text-xs text-slate-400 sm:text-sm mt-1">Upload a JSON array of certificates.</p>
+            <h2 className="text-base font-bold text-white sm:text-xl">
+              Bulk upload
+            </h2>
+            <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+              Upload a JSON array of certificates.
+            </p>
           </div>
         </div>
 
         <textarea
           value={bulkText}
           onChange={(event) => setBulkText(event.target.value)}
-          placeholder='[{"certificateId":"NC-001","name":"...","email":"...","college":"..."}]'
+          placeholder={
+            '[\n  {\n    "certificateId": "NC-001",\n    "recipient": { "name": "Recipient Name", "email": "name@example.com", "college": "College / Organization" },\n    "certificateType": "Workshop",\n    "role": "Participant",\n    "department": "Program Department",\n    "program": { "name": "Workshop Name", "type": "Event" },\n    "issueDate": "2026-09-27",\n    "endDate": "2026-09-27",\n    "duration": "1 day",\n    "issuedBy": "Nova Coders",\n    "certificateUrl": "https://example.com/certificate.pdf"\n  }\n]'
+          }
           className={`${inputClass} min-h-48 max-w-full resize-y font-mono text-[11px] sm:min-h-56 sm:text-xs`}
         />
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -173,14 +352,24 @@ const CertificateManager = () => {
           >
             <FileUp className="h-4 w-4" /> Choose JSON file
           </button>
-          <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={parseBulkFile} className="hidden" />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={parseBulkFile}
+            className="hidden"
+          />
           <button
             type="button"
             onClick={handleBulkUpload}
             disabled={loading !== null || !bulkText.trim()}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 px-3 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-500/30 transition-all duration-200 hover:shadow-emerald-500/50 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:px-4 sm:text-sm"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-3 text-xs font-bold text-white transition-all duration-200 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-sm"
           >
-            {loading === "bulk" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" />}
+            {loading === "bulk" ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Upload className="h-5 w-5" />
+            )}
             {loading === "bulk" ? "Uploading..." : "Upload certificates"}
           </button>
         </div>

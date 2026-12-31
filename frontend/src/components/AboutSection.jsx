@@ -1,244 +1,191 @@
-// src/components/AboutNovaCoders.jsx
-import React, { useMemo } from "react";
 import { motion } from "framer-motion";
-import { Users, Code2, Rocket, ArrowRight, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-import Button from "./ui/Button";
+import ScrollStack, { ScrollStackItem } from "./ScrollStack";
+import useData from "../hooks/useData";
+import { getIcon } from "../lib/iconMap";
 
-const AboutNovaCoders = () => {
-  // Memoized card data for performance
-  const cardData = useMemo(
-    () => [
-      {
-        icon: Users,
-        title: "Community First",
-        desc: "We connect passionate learners and developers to collaborate and grow together through shared knowledge and experiences.",
-        color: "text-cyan-400",
-        bgGradient: "from-cyan-500/20 to-blue-500/20",
-        borderColor: "border-cyan-500/30",
-        hoverBorder: "hover:border-cyan-400",
-        glowColor: "hover:shadow-[0_0_30px_rgba(34,211,238,0.4)]",
-        stats: "500+ Members",
-      },
-      {
-        icon: Code2,
-        title: "Driven by Innovation",
-        desc: "We build, learn, and innovate through hackathons, coding sessions, and real-world projects that shape the future.",
-        color: "text-blue-400",
-        bgGradient: "from-blue-500/20 to-indigo-500/20",
-        borderColor: "border-blue-500/30",
-        hoverBorder: "hover:border-blue-400",
-        glowColor: "hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]",
-        stats: "50+ Projects",
-      },
-      {
-        icon: Rocket,
-        title: "Shaping Futures",
-        desc: "Our goal is to help students evolve into future-ready tech professionals and industry leaders through mentorship.",
-        color: "text-indigo-400",
-        bgGradient: "from-indigo-500/20 to-purple-500/20",
-        borderColor: "border-indigo-500/30",
-        hoverBorder: "hover:border-indigo-400",
-        glowColor: "hover:shadow-[0_0_30px_rgba(99,102,241,0.4)]",
-        stats: "100+ Careers",
-      },
-    ],
-    []
-  );
+const sectionVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, staggerChildren: 0.1 },
+  },
+};
 
-  // Memoized animation variants
-  const containerVariants = useMemo(
-    () => ({
-      hidden: { opacity: 0 },
-      visible: {
-        opacity: 1,
-        transition: {
-          staggerChildren: 0.2,
-          delayChildren: 0.1,
-        },
-      },
-    }),
-    []
-  );
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+};
 
-  const itemVariants = useMemo(
-    () => ({
-      hidden: { opacity: 0, y: 30, scale: 0.9 },
-      visible: {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        transition: {
-          duration: 0.6,
-          ease: "easeOut",
-        },
-      },
-    }),
-    []
-  );
-
-  const cardVariants = useMemo(
-    () => ({
-      hidden: { opacity: 0, y: 50, rotateX: -15 },
-      visible: {
-        opacity: 1,
-        y: 0,
-        rotateX: 0,
-        transition: {
-          duration: 0.7,
-          ease: "easeOut",
-        },
-      },
-    }),
-    []
-  );
+const AboutSection = () => {
+  const { aboutSectionContent, coreValues } = useData();
 
   return (
-    <section className="relative py-10 px-6 md:px-12 lg:px-24 text-gray-200 overflow-hidden">
-      {/*  Background Elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-gradient-to-r from-cyan-500/5 via-blue-500/5 to-indigo-500/5 rounded-full blur-3xl"></div>
-      </div>
+  <section className="relative isolate px-6 py-20 text-gray-200 md:px-12 md:py-24 lg:px-24 bg-slate-950">
 
-      <motion.div
-        className="relative z-10 max-w-7xl mx-auto"
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
+    <motion.div
+      className="relative z-10 mx-auto max-w-7xl"
+      variants={sectionVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-80px" }}
+    >
+      <motion.header
+        variants={itemVariants}
+        className="mb-16 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16"
       >
-        {/*  Header Section */}
-        <div className="text-center mb-16">
-        
-
-          <motion.h2
-            variants={itemVariants}
-            className="text-4xl md:text-6xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500"
-          >
-            About Nova Coders
-          </motion.h2>
-
-          <motion.p
-            variants={itemVariants}
-            className="text-gray-300 max-w-4xl mx-auto leading-relaxed mb-4 text-lg md:text-xl"
-          >
-            Nova Coders is a vibrant, student-driven tech community based in
-            Aligarh, dedicated to empowering future innovators. We believe in
-            collaboration, curiosity, and creation.
-          </motion.p>
-
-          <motion.p
-            variants={itemVariants}
-            className="text-gray-400 max-w-3xl mx-auto leading-relaxed text-base md:text-lg"
-          >
-            Helping learners master modern technologies through projects,
-            events, and shared experiences.
-          </motion.p>
+        <div>
+          <p className="mb-[50px] inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200 sm:text-sm ">
+            {aboutSectionContent.eyebrow}
+          </p>
+          <h2 className="max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            {aboutSectionContent.headingStart}
+            <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
+              {aboutSectionContent.headingHighlight}
+            </span>
+          </h2>
         </div>
 
-        {/* Enhanced Feature Cards */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 mb-16"
-          variants={containerVariants}
-        >
-          {cardData.map((item, index) => {
-            const IconComponent = item.icon;
-            return (
-              <motion.div
-                key={index}
-                variants={cardVariants}
-                whileHover={{
-                  y: -10,
-                  scale: 1.02,
-                  transition: { duration: 0.3, ease: "easeOut" },
-                }}
-                className={`group relative bg-gradient-to-br ${item.bgGradient} backdrop-blur-sm border ${item.borderColor} ${item.hoverBorder} rounded-3xl p-8 text-center transition-all duration-500 ${item.glowColor} cursor-pointer`}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
+          <p className="text-lg leading-relaxed text-gray-300 md:text-xl">
+            {aboutSectionContent.introduction}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+              <Building2 aria-hidden="true" className="mb-3 h-5 w-5 text-cyan-300" />
+              <p className="text-sm leading-relaxed text-gray-300">
+                {aboutSectionContent.businessDescription}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+              <Users aria-hidden="true" className="mb-3 h-5 w-5 text-blue-300" />
+              <p className="text-sm leading-relaxed text-gray-300">
+                {aboutSectionContent.communityDescription}
+              </p>
+            </div>
+          </div>
+          <p className="text-sm leading-relaxed text-gray-400 md:text-base">
+            {aboutSectionContent.communityIntroduction}
+          </p>
+        </div>
+      </motion.header>
+
+      <motion.div variants={itemVariants}>
+        <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+              {aboutSectionContent.valuesEyebrow}
+            </p>
+            <h3 className="text-3xl font-bold text-white md:text-4xl">
+              {aboutSectionContent.valuesHeadingStart}
+              <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                {aboutSectionContent.valuesHeadingHighlight}
+              </span>
+            </h3>
+          </div>
+          <p className="max-w-md text-sm leading-relaxed text-gray-400 md:text-base">
+            {aboutSectionContent.valuesDescription}
+          </p>
+        </div>
+
+        <ScrollStack
+          className="overflow-visible"
+          itemDistance={72}
+          itemStackDistance={20}
+          stackPosition="12%"
+          holdDistance={180}
+          smoothScroll={false}
+          useWindowScroll
+          >
+          {coreValues.map(
+            ({ id, name, description, icon, bgImage }) => {
+              const Icon = getIcon(icon);
+              return (
+              <ScrollStackItem
+              key={id}
+              itemClassName="group relative isolate overflow-hidden transition-colors duration-300 hover:border-cyan-300/30"
               >
-                {/* Card Background Glow */}
+                {bgImage.toLowerCase().endsWith(".mp4") ? (
+                  <video
+                    aria-hidden="true"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  >
+                    <source src={bgImage} type="video/mp4" />
+                  </video>
+                ) : (
+                  <img
+                    src={bgImage}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                )}
                 <div
-                  className={`absolute inset-0 bg-gradient-to-br ${item.bgGradient} rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl`}
-                ></div>
-
-                <div className="relative z-10 flex flex-col items-center space-y-6">
-                  {/* Enhanced Icon */}
-                  <motion.div
-                    className={`relative p-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/20 ${item.color}`}
-                    whileHover={{
-                      rotate: [0, -10, 10, 0],
-                      scale: 1.1,
-                      transition: { duration: 0.5 },
-                    }}
-                  >
-                    <IconComponent className="w-8 h-8" />
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${item.bgGradient} rounded-2xl opacity-0 group-hover:opacity-50 transition-opacity duration-300 blur-md`}
-                    ></div>
-                  </motion.div>
-
-                  {/* Content */}
-                  <div className="space-y-4">
-                    <h3 className="text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors duration-300">
-                      {item.title}
-                    </h3>
-                    <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                      {item.desc}
-                    </p>
-
-                    {/* Stats Badge */}
-                    <motion.div
-                      className={`inline-flex items-center gap-2 px-3 py-1 bg-gradient-to-r ${item.bgGradient} rounded-full border ${item.borderColor} text-sm font-medium ${item.color}`}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: index * 0.1 + 0.5, duration: 0.3 }}
-                    >
-                      <div
-                        className={`w-2 h-2 rounded-full bg-current animate-pulse`}
-                      ></div>
-                      {item.stats}
-                    </motion.div>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-
-        {/* Enhanced CTA Section */}
-        <motion.div variants={itemVariants} className="text-center">
-          <Link to="/about">
-            <motion.div
-              whileHover={{
-                scale: 1.05,
-                transition: { duration: 0.2 },
-              }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-block relative group"
-            >
-              <Button variant="secondary" className="relative overflow-hidden">
-                <span className="relative z-10 flex items-center justify-center gap-3 text-lg font-semibold">
-                  <span>Discover Our Story</span>
-                  <motion.div
-                    whileHover={{ x: 5 }}
-                    transition={{ type: "spring", stiffness: 200 }}
-                  >
-                    <ArrowRight className="w-5 h-5" />
-                  </motion.div>
-                </span>
-
-                {/* Button Background Animation */}
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  initial={false}
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-br from-slate-950/90 via-slate-950/70 to-slate-900/70"
                 />
-              </Button>
-            </motion.div>
-          </Link>
-        </motion.div>
+                
+                <div className="relative z-10 flex items-start justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-300/15 bg-cyan-300/[0.08]">
+                    <Icon aria-hidden="true" className="h-5 w-5 text-cyan-300" />
+                  </div>
+                
+                </div>
+                <h4 className="relative z-10 mb-2 mt-6 text-lg font-semibold text-white">
+                  {name}
+                </h4>
+                <p className="relative z-10 text-sm leading-relaxed text-gray-200">
+                  {description}
+                </p>
+              </ScrollStackItem>
+              );
+            },
+          )}
+        </ScrollStack>
       </motion.div>
-    </section>
+
+      <motion.div
+        variants={itemVariants}
+        className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border border-white/10 bg-slate-900/50 p-6 sm:flex-row sm:items-center md:p-8"
+      >
+        <div>
+          <h3 className="text-xl font-semibold text-white">
+            {aboutSectionContent.ctaHeading}
+          </h3>
+          <p className="mt-1 text-sm text-gray-400">
+            {aboutSectionContent.ctaDescription}
+          </p>
+        </div>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Link
+            to={aboutSectionContent.servicesUrl}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-green-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110"
+          >
+            {aboutSectionContent.servicesLabel} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+          <Link
+            to={aboutSectionContent.communityUrl}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/40 px-5 py-3 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-400/10"
+          >
+            {aboutSectionContent.communityLabel} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </div>
+      </motion.div>
+    </motion.div>
+  </section>
   );
 };
 
-export default AboutNovaCoders;
+export default AboutSection;

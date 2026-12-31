@@ -43,11 +43,24 @@ const ContactsData = ({ contacts, onDelete }) => {
 
           <div className="space-y-2 mb-4">
             <div className="flex items-center gap-2 text-sm text-slate-300">
-              <Mail className="w-4 h-4 text-slate-500" /> {contact.email}
+              <Mail className="w-4 h-4 text-slate-500" />{" "}
+              {contact.email || "No email provided"}
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-300">
               <Phone className="w-4 h-4 text-slate-500" /> {contact.phone}
             </div>
+            {contact.businessName && (
+              <p className="text-sm text-slate-300">
+                <span className="text-slate-500">Business:</span>{" "}
+                {contact.businessName}
+              </p>
+            )}
+            {contact.serviceRequired && (
+              <p className="text-sm text-slate-300">
+                <span className="text-slate-500">Service:</span>{" "}
+                {contact.serviceRequired}
+              </p>
+            )}
             {contact.url && (
               <div className="flex items-center gap-2 text-sm text-emerald-400">
                 <Globe className="w-4 h-4 text-slate-500" />

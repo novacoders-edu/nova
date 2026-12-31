@@ -4,27 +4,30 @@ import { useNavigate } from "react-router-dom";
 import { Users, Code2, Rocket, ArrowRight, Calendar } from "lucide-react";
 
 const stats = [
-  { label: "Events Organized", value: "15+" },
-  { label: "Active Members", value: "2K+" },
-  { label: "Projects Built", value: "25+" },
+  { label: "Events Organised", value: "15+" },
+  { label: "Community Members", value: "2K+" },
+  { label: "Projects Developed", value: "25+" },
   { label: "Workshops Conducted", value: "10+" },
 ];
 
 const features = [
   {
     icon: <Users className="w-5 h-5 text-cyan-400" />,
-    title: "Community Driven",
-    description: "A vibrant community of learners, builders and innovators.",
+    title: "Business Focused",
+    description:
+      "Building practical digital solutions that help businesses save time, reach customers and manage daily operations.",
   },
   {
     icon: <Code2 className="w-5 h-5 text-cyan-400" />,
-    title: "Practical Learning",
-    description: "Hands-on workshops, mentorship and real world projects.",
+    title: "Technology & Innovation",
+    description:
+      "Using modern websites, custom software and AI automation to solve everyday business challenges.",
   },
   {
     icon: <Rocket className="w-5 h-5 text-cyan-400" />,
-    title: "Future Focused",
-    description: "Preparing members for tech careers and real impact.",
+    title: "Community Driven",
+    description:
+      "Helping students and developers learn, collaborate and gain practical experience through real-world projects.",
   },
 ];
 
@@ -73,9 +76,9 @@ export default function AboutHero() {
                 className="text-4xl sm:text-5xl font-extrabold leading-tight text-white mb-5"
                 variants={itemVariants}
               >
-                Building the Future,{" "}
+                Growing Businesses.{" "}
                 <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                  Together.
+                  Empowering Talent.
                 </span>
               </motion.h1>
 
@@ -84,9 +87,10 @@ export default function AboutHero() {
                 className="text-gray-300 text-base sm:text-lg leading-relaxed mb-8"
                 variants={itemVariants}
               >
-                Nova Coders is a tech community focused on learning, collaboration,
-                and real-world impact. We organize hackathons, workshops, and projects
-                that empower students to grow and build innovative solutions.
+                Nova Coders is a software development and AI automation agency helping
+                businesses solve everyday challenges through technology. We also empower
+                students and developers through practical learning, real-world projects
+                and community events.
               </motion.p>
 
               {/* CTAs */}
@@ -98,7 +102,7 @@ export default function AboutHero() {
                   onClick={() => navigate("/contact")}
                   className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.03] transition-all duration-200"
                 >
-                  Start a Conversation
+                  Get Free Consultation
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
                 <button
@@ -209,13 +213,13 @@ export default function AboutHero() {
             What We Do
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
-            Empowering Learners.{" "}
+            Solving Business Problems{" "}
             <span className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-transparent">
-              Building Innovators.
+              Through Technology.
             </span>
           </h2>
           <p className="text-gray-300 max-w-4xl mx-auto text-sm sm:text-base">
-          We build innovative digital solutions for businesses while empowering developers through hackathons, workshops, mentorship, real-world projects, internships, and a collaborative tech community.
+          We design websites, develop custom software and build AI-powered solutions that help businesses attract customers, reduce manual work and improve daily operations. Through our technology community, we also create opportunities for students and developers to learn, build and grow together.
           </p>
         </motion.div>
       </section>

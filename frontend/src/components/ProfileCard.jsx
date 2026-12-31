@@ -1,5 +1,6 @@
+'use client';
+
 import React, { useEffect, useRef, useCallback, useMemo } from 'react';
-import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 
 const DEFAULT_INNER_GRADIENT = 'linear-gradient(145deg,#60496e8c 0%,#71C4FF44 100%)';
 
@@ -48,7 +49,6 @@ const ProfileCardComponent = ({
   status = 'Online',
   contactText = 'Contact',
   showUserInfo = true,
-  socialLinks = [],
   onContactClick
 }) => {
   const wrapRef = useRef(null);
@@ -174,27 +174,33 @@ const ProfileCardComponent = ({
     return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
   };
 
-  const handlePointerMove = useCallback(event => {
-    const shell = shellRef.current;
-    if (!shell || !tiltEngine) return;
-    const { x, y } = getOffsets(event, shell);
-    tiltEngine.setTarget(x, y);
-  }, [tiltEngine]);
+  const handlePointerMove = useCallback(
+    event => {
+      const shell = shellRef.current;
+      if (!shell || !tiltEngine) return;
+      const { x, y } = getOffsets(event, shell);
+      tiltEngine.setTarget(x, y);
+    },
+    [tiltEngine]
+  );
 
-  const handlePointerEnter = useCallback(event => {
-    const shell = shellRef.current;
-    if (!shell || !tiltEngine) return;
+  const handlePointerEnter = useCallback(
+    event => {
+      const shell = shellRef.current;
+      if (!shell || !tiltEngine) return;
 
-    shell.classList.add('active');
-    shell.classList.add('entering');
-    if (enterTimerRef.current) window.clearTimeout(enterTimerRef.current);
-    enterTimerRef.current = window.setTimeout(() => {
-      shell.classList.remove('entering');
-    }, ANIMATION_CONFIG.ENTER_TRANSITION_MS);
+      shell.classList.add('active');
+      shell.classList.add('entering');
+      if (enterTimerRef.current) window.clearTimeout(enterTimerRef.current);
+      enterTimerRef.current = window.setTimeout(() => {
+        shell.classList.remove('entering');
+      }, ANIMATION_CONFIG.ENTER_TRANSITION_MS);
 
-    const { x, y } = getOffsets(event, shell);
-    tiltEngine.setTarget(x, y);
-  }, [tiltEngine]);
+      const { x, y } = getOffsets(event, shell);
+      tiltEngine.setTarget(x, y);
+    },
+    [tiltEngine]
+  );
 
   const handlePointerLeave = useCallback(() => {
     const shell = shellRef.current;
@@ -216,24 +222,27 @@ const ProfileCardComponent = ({
     leaveRafRef.current = requestAnimationFrame(checkSettle);
   }, [tiltEngine]);
 
-  const handleDeviceOrientation = useCallback(event => {
-    const shell = shellRef.current;
-    if (!shell || !tiltEngine) return;
+  const handleDeviceOrientation = useCallback(
+    event => {
+      const shell = shellRef.current;
+      if (!shell || !tiltEngine) return;
 
-    const { beta, gamma } = event;
-    if (beta == null || gamma == null) return;
+      const { beta, gamma } = event;
+      if (beta == null || gamma == null) return;
 
-    const centerX = shell.clientWidth / 2;
-    const centerY = shell.clientHeight / 2;
-    const x = clamp(centerX + gamma * mobileTiltSensitivity, 0, shell.clientWidth);
-    const y = clamp(
-      centerY + (beta - ANIMATION_CONFIG.DEVICE_BETA_OFFSET) * mobileTiltSensitivity,
-      0,
-      shell.clientHeight
-    );
+      const centerX = shell.clientWidth / 2;
+      const centerY = shell.clientHeight / 2;
+      const x = clamp(centerX + gamma * mobileTiltSensitivity, 0, shell.clientWidth);
+      const y = clamp(
+        centerY + (beta - ANIMATION_CONFIG.DEVICE_BETA_OFFSET) * mobileTiltSensitivity,
+        0,
+        shell.clientHeight
+      );
 
-    tiltEngine.setTarget(x, y);
-  }, [tiltEngine, mobileTiltSensitivity]);
+      tiltEngine.setTarget(x, y);
+    },
+    [tiltEngine, mobileTiltSensitivity]
+  );
 
   useEffect(() => {
     if (!enableTilt || !tiltEngine) return;
@@ -297,36 +306,39 @@ const ProfileCardComponent = ({
 
   const cardRadius = '30px';
 
-  const cardStyle = useMemo(() => ({
-    '--icon': iconUrl ? `url(${iconUrl})` : 'none',
-    '--grain': grainUrl ? `url(${grainUrl})` : 'none',
-    '--inner-gradient': innerGradient ?? DEFAULT_INNER_GRADIENT,
-    '--behind-glow-color': behindGlowColor ?? 'rgba(125, 190, 255, 0.67)',
-    '--behind-glow-size': behindGlowSize ?? '50%',
-    '--pointer-x': '50%',
-    '--pointer-y': '50%',
-    '--pointer-from-center': '0',
-    '--pointer-from-top': '0.5',
-    '--pointer-from-left': '0.5',
-    '--card-opacity': '0',
-    '--rotate-x': '0deg',
-    '--rotate-y': '0deg',
-    '--background-x': '50%',
-    '--background-y': '50%',
-    '--card-radius': cardRadius,
-    '--sunpillar-1': 'hsl(2, 100%, 73%)',
-    '--sunpillar-2': 'hsl(53, 100%, 69%)',
-    '--sunpillar-3': 'hsl(93, 100%, 69%)',
-    '--sunpillar-4': 'hsl(176, 100%, 76%)',
-    '--sunpillar-5': 'hsl(228, 100%, 74%)',
-    '--sunpillar-6': 'hsl(283, 100%, 73%)',
-    '--sunpillar-clr-1': 'var(--sunpillar-1)',
-    '--sunpillar-clr-2': 'var(--sunpillar-2)',
-    '--sunpillar-clr-3': 'var(--sunpillar-3)',
-    '--sunpillar-clr-4': 'var(--sunpillar-4)',
-    '--sunpillar-clr-5': 'var(--sunpillar-5)',
-    '--sunpillar-clr-6': 'var(--sunpillar-6)'
-  }), [iconUrl, grainUrl, innerGradient, behindGlowColor, behindGlowSize, cardRadius]);
+  const cardStyle = useMemo(
+    () => ({
+      '--icon': iconUrl ? `url(${iconUrl})` : 'none',
+      '--grain': grainUrl ? `url(${grainUrl})` : 'none',
+      '--inner-gradient': innerGradient ?? DEFAULT_INNER_GRADIENT,
+      '--behind-glow-color': behindGlowColor ?? 'rgba(125, 190, 255, 0.67)',
+      '--behind-glow-size': behindGlowSize ?? '50%',
+      '--pointer-x': '50%',
+      '--pointer-y': '50%',
+      '--pointer-from-center': '0',
+      '--pointer-from-top': '0.5',
+      '--pointer-from-left': '0.5',
+      '--card-opacity': '0',
+      '--rotate-x': '0deg',
+      '--rotate-y': '0deg',
+      '--background-x': '50%',
+      '--background-y': '50%',
+      '--card-radius': cardRadius,
+      '--sunpillar-1': 'hsl(2, 100%, 73%)',
+      '--sunpillar-2': 'hsl(53, 100%, 69%)',
+      '--sunpillar-3': 'hsl(93, 100%, 69%)',
+      '--sunpillar-4': 'hsl(176, 100%, 76%)',
+      '--sunpillar-5': 'hsl(228, 100%, 74%)',
+      '--sunpillar-6': 'hsl(283, 100%, 73%)',
+      '--sunpillar-clr-1': 'var(--sunpillar-1)',
+      '--sunpillar-clr-2': 'var(--sunpillar-2)',
+      '--sunpillar-clr-3': 'var(--sunpillar-3)',
+      '--sunpillar-clr-4': 'var(--sunpillar-4)',
+      '--sunpillar-clr-5': 'var(--sunpillar-5)',
+      '--sunpillar-clr-6': 'var(--sunpillar-6)'
+    }),
+    [iconUrl, grainUrl, innerGradient, behindGlowColor, behindGlowSize, cardRadius]
+  );
 
   const handleContactClick = useCallback(() => {
     onContactClick?.();
@@ -335,16 +347,18 @@ const ProfileCardComponent = ({
   // Complex styles that require CSS variables and can't be done with Tailwind
   const shineStyle = {
     maskImage: 'var(--icon)',
+    WebkitMaskImage: 'var(--icon)',
     maskMode: 'luminance',
     maskRepeat: 'repeat',
+    WebkitMaskRepeat: 'repeat',
     maskSize: '150%',
+    WebkitMaskSize: '150%',
     maskPosition: 'top calc(200% - (var(--background-y) * 5)) left calc(100% - var(--background-x))',
-    filter: 'brightness(0.66) contrast(1.33) saturate(0.33) opacity(0.5)',
-    animation: 'pc-holo-bg 18s linear infinite',
+    WebkitMaskPosition: 'top calc(200% - (var(--background-y) * 5)) left calc(100% - var(--background-x))',
+    filter: 'none',
+    animation: '',
     animationPlayState: 'running',
-    mixBlendMode: 'color-dodge',
-    '--space': '5%',
-    '--angle': '-45deg',
+    mixBlendMode: 'normal',
     transform: 'translate3d(0, 0, 1px)',
     overflow: 'hidden',
     zIndex: 3,
@@ -352,30 +366,7 @@ const ProfileCardComponent = ({
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     backgroundImage: `
-      repeating-linear-gradient(
-        0deg,
-        var(--sunpillar-clr-1) calc(var(--space) * 1),
-        var(--sunpillar-clr-2) calc(var(--space) * 2),
-        var(--sunpillar-clr-3) calc(var(--space) * 3),
-        var(--sunpillar-clr-4) calc(var(--space) * 4),
-        var(--sunpillar-clr-5) calc(var(--space) * 5),
-        var(--sunpillar-clr-6) calc(var(--space) * 6),
-        var(--sunpillar-clr-1) calc(var(--space) * 7)
-      ),
-      repeating-linear-gradient(
-        var(--angle),
-        #0e152e 0%,
-        hsl(180, 10%, 60%) 3.8%,
-        hsl(180, 29%, 66%) 4.5%,
-        hsl(180, 10%, 60%) 5.2%,
-        #0e152e 10%,
-        #0e152e 12%
-      ),
-      radial-gradient(
-        farthest-corner circle at var(--pointer-x) var(--pointer-y),
-        hsla(0, 0%, 0%, 0.1) 12%,
-        hsla(0, 0%, 0%, 0.15) 20%,
-        hsla(0, 0%, 0%, 0.25) 120%
+      none
       )
     `.replace(/\s+/g, ' '),
     gridArea: '1 / -1',
@@ -403,7 +394,8 @@ const ProfileCardComponent = ({
     <div
       ref={wrapRef}
       className={`relative touch-none ${className}`.trim()}
-      style={{ perspective: '500px', transform: 'translate3d(0, 0, 0.1px)', ...cardStyle }}>
+      style={{ perspective: '500px', transform: 'translate3d(0, 0, 0.1px)', ...cardStyle }}
+    >
       {behindGlowEnabled && (
         <div
           className="absolute inset-0 z-0 pointer-events-none transition-opacity duration-200 ease-out"
@@ -411,7 +403,8 @@ const ProfileCardComponent = ({
             background: `radial-gradient(circle at var(--pointer-x) var(--pointer-y), var(--behind-glow-color) 0%, transparent var(--behind-glow-size))`,
             filter: 'blur(50px) saturate(1.1)',
             opacity: 'calc(0.8 * var(--card-opacity))'
-          }} />
+          }}
+        />
       )}
       <div ref={shellRef} className="relative z-[1] group">
         <section
@@ -423,7 +416,7 @@ const ProfileCardComponent = ({
             borderRadius: cardRadius,
             backgroundBlendMode: 'color-dodge, normal, normal, normal',
             boxShadow:
-              'rgba(0, 0, 0, 0.8) calc((var(--pointer-from-left) * 10px) - 3px) calc((var(--pointer-from-top) * 20px) - 6px) 20px -5px, inset 0 0 0 1px rgba(255, 255, 255, calc(0.08 + 0.12 * var(--pointer-from-center)))',
+              'rgba(0, 0, 0, 0.8) calc((var(--pointer-from-left) * 10px) - 3px) calc((var(--pointer-from-top) * 20px) - 6px) 20px -5px',
             transition: 'transform 1s ease',
             transform: 'translateZ(0) rotateX(0deg) rotateY(0deg)',
             background: 'rgba(0, 0, 0, 0.9)'
@@ -440,7 +433,8 @@ const ProfileCardComponent = ({
               e.currentTarget.style.transition = 'transform 1s ease';
             }
             e.currentTarget.style.transform = 'translateZ(0) rotateX(0deg) rotateY(0deg)';
-          }}>
+          }}
+        >
           <div
             className="absolute inset-0"
             style={{
@@ -449,7 +443,8 @@ const ProfileCardComponent = ({
               borderRadius: cardRadius,
               display: 'grid',
               gridArea: '1 / -1'
-            }}>
+            }}
+          >
             {/* Shine layer */}
             <div style={shineStyle} />
 
@@ -465,7 +460,8 @@ const ProfileCardComponent = ({
                 gridArea: '1 / -1',
                 borderRadius: cardRadius,
                 pointerEvents: 'none'
-              }}>
+              }}
+            >
               <img
                 className="w-full absolute left-1/2 bottom-[-1px] backface-hidden will-change-transform transition-transform duration-[120ms] ease-out"
                 src={avatarUrl}
@@ -480,7 +476,8 @@ const ProfileCardComponent = ({
                 onError={e => {
                   const t = e.target;
                   t.style.display = 'none';
-                }} />
+                }}
+              />
               {showUserInfo && (
                 <div
                   className="absolute z-[2] flex items-center justify-between backdrop-blur-[30px] border border-white/10 pointer-events-auto"
@@ -493,11 +490,13 @@ const ProfileCardComponent = ({
                     background: 'rgba(255, 255, 255, 0.1)',
                     borderRadius: 'calc(max(0px, var(--card-radius) - var(--ui-inset) + var(--ui-radius-bias)))',
                     padding: '12px 14px'
-                  }}>
+                  }}
+                >
                   <div className="flex items-center gap-3">
                     <div
                       className="rounded-full overflow-hidden border border-white/10 flex-shrink-0"
-                      style={{ width: '48px', height: '48px' }}>
+                      style={{ width: '48px', height: '48px' }}
+                    >
                       <img
                         className="w-full h-full object-cover rounded-full"
                         src={miniAvatarUrl || avatarUrl}
@@ -508,38 +507,12 @@ const ProfileCardComponent = ({
                           const t = e.target;
                           t.style.opacity = '0.5';
                           t.src = avatarUrl;
-                        }} />
+                        }}
+                      />
                     </div>
-                    <div className="flex flex-col items-start gap-1">
+                    <div className="flex flex-col items-start gap-1.5">
                       <div className="text-sm font-medium text-white/90 leading-none">@{handle}</div>
-                      <div className="text-[10px] text-white/50 leading-none mb-1">{status}</div>
-                      {socialLinks && socialLinks.length > 0 && (
-                        <div className="flex items-center gap-1.5 pointer-events-auto mt-0.5">
-                          {socialLinks.map((link, idx) => {
-                            const isGithub = link.url.includes("github.com");
-                            const isLinkedin = link.url.includes("linkedin.com");
-                            
-                            return (
-                              <a
-                                key={idx}
-                                href={link.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-white/60 hover:text-cyan-400 hover:scale-110 transition-all p-1 bg-white/5 hover:bg-cyan-500/10 rounded-md border border-white/5 hover:border-cyan-500/20"
-                                aria-label={isGithub ? "GitHub Profile" : isLinkedin ? "LinkedIn Profile" : "Social Link"}
-                              >
-                                {isGithub ? (
-                                  <FaGithub className="w-3.5 h-3.5" />
-                                ) : isLinkedin ? (
-                                  <FaLinkedinIn className="w-3.5 h-3.5" />
-                                ) : (
-                                  <span className="text-[10px] uppercase font-bold px-0.5">link</span>
-                                )}
-                              </a>
-                            );
-                          })}
-                        </div>
-                      )}
+                      <div className="text-sm text-white/70 leading-none">{status}</div>
                     </div>
                   </div>
                   <button
@@ -547,7 +520,8 @@ const ProfileCardComponent = ({
                     onClick={handleContactClick}
                     style={{ pointerEvents: 'auto', display: 'block', gridArea: 'auto', borderRadius: '8px' }}
                     type="button"
-                    aria-label={`Contact ${name || 'user'}`}>
+                    aria-label={`Contact ${name || 'user'}`}
+                  >
                     {contactText}
                   </button>
                 </div>
@@ -564,10 +538,9 @@ const ProfileCardComponent = ({
                 gridArea: '1 / -1',
                 borderRadius: cardRadius,
                 pointerEvents: 'none'
-              }}>
-              <div
-                className="w-full absolute flex flex-col"
-                style={{ top: '3em', display: 'flex', gridArea: 'auto' }}>
+              }}
+            >
+              <div className="w-full absolute flex flex-col" style={{ top: '3em', display: 'flex', gridArea: 'auto' }}>
                 <h3
                   className="font-semibold m-0"
                   style={{
@@ -581,7 +554,8 @@ const ProfileCardComponent = ({
                     gridArea: 'auto',
                     borderRadius: '0',
                     pointerEvents: 'auto'
-                  }}>
+                  }}
+                >
                   {name}
                 </h3>
                 <p
@@ -600,7 +574,8 @@ const ProfileCardComponent = ({
                     gridArea: 'auto',
                     borderRadius: '0',
                     pointerEvents: 'auto'
-                  }}>
+                  }}
+                >
                   {title}
                 </p>
               </div>

@@ -13,8 +13,15 @@ const contactSchema = new mongoose.Schema({
   },
   email: {
     type: String,
-    required: true,
     lowercase: true,
+    trim: true,
+  },
+  businessName: {
+    type: String,
+    trim: true,
+  },
+  serviceRequired: {
+    type: String,
     trim: true,
   },
   url: {

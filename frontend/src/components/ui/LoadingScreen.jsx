@@ -32,7 +32,9 @@ export default function LoadingScreen() {
   // Preload Hyperspeed chunk after first paint (avoids competing with initial bundle)
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
-      import("../Hyperspeed").catch(() => {});
+      import("../Hyperspeed").catch((error) => {
+        console.warn("Hyperspeed preload failed; it can still load when needed.", error);
+      });
     });
     return () => cancelAnimationFrame(frameId);
   }, []);

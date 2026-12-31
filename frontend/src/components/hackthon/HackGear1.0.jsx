@@ -1,9 +1,9 @@
-import React, { useContext } from "react";
-import { DataContext } from "../../context/DataProvider";
+import React from "react";
+import useData from "../../hooks/useData";
 import WinnerCart from "../ui/WinnerCart";
 
 const HackGear1 = () => {
-  const { hackGear1 = [] } = useContext(DataContext);
+  const { hackGear1 = [] } = useData();
 
   return (
     <section aria-labelledby="hackgear1-heading" className="max-w-5xl mx-auto px-4 py-12">

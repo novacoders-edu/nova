@@ -67,7 +67,7 @@ const AdminSidebar = ({ tabs, activeTab, onTabChange, user }) => (
       </div>
     </div>
 
-    <div className="mt-auto p-6 border-t border-slate-800/60 bg-slate-900/30">
+    <div className="mt-auto p-6">
       <div className="group flex items-center gap-3 rounded-xl border border-slate-700/40 bg-slate-900/70 p-4 transition-all duration-300 hover:border-slate-600/50">
       <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 font-bold text-emerald-300 ring-2 ring-slate-700 transition-all group-hover:ring-slate-600">
           {(user?.fullName || user?.userName || "A")[0].toUpperCase()}

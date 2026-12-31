@@ -1,7 +1,7 @@
-import React, { useContext, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
+import useData from "../hooks/useData";
 import { motion } from "framer-motion";
 import { Sparkles, CalendarDays, Trophy, Zap } from "lucide-react";
-import { DataContext } from "../context/DataProvider";
 import EventCard from "../components/EventCard";
 import SEO from "../components/SEO";
 
@@ -14,7 +14,7 @@ const stats = [
 ];
 
 export default function Events() {
-  const { events } = useContext(DataContext);
+  const { events } = useData();
   const [active, setActive] = useState("All");
 
   const filtered = useMemo(() => {

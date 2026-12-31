@@ -1,0 +1,50 @@
+.animata-flip-card {
+  perspective: 1000px;
+  cursor: pointer;
+  outline: none;
+}
+
+.animata-flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 500ms ease-out;
+}
+
+.animata-flip-card:hover .animata-flip-card-inner,
+.animata-flip-card:focus-visible .animata-flip-card-inner,
+.animata-flip-card[data-flipped="true"] .animata-flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.animata-flip-card[data-rotate="x"]:hover .animata-flip-card-inner,
+.animata-flip-card[data-rotate="x"]:focus-visible .animata-flip-card-inner {
+  transform: rotateX(180deg);
+}
+
+.animata-flip-card-front,
+.animata-flip-card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.animata-flip-card-back-y {
+  transform: rotateY(180deg);
+}
+
+.animata-flip-card-back-x {
+  transform: rotateX(180deg);
+}
+
+.animata-flip-card[data-rotate="x"][data-flipped="true"] .animata-flip-card-inner {
+  transform: rotateX(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animata-flip-card-inner {
+    transition: none;
+  }
+}

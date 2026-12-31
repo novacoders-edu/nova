@@ -3,18 +3,39 @@ const sendMailHelper = require("../utils/email");
 const { queueEmail } = require("../utils/emailQueue");
 
 // This controller handles website contact submissions and admin inbox management.
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
 
 // POST - Create contact message
 const createContact = async (req, res) => {
   try {
     // Extract contact form fields from the request body.
-    const { name, phone, email, url, message, subject } = req.body;
+    const {
+      name,
+      phone,
+      email,
+      businessName,
+      serviceRequired,
+      url,
+      message,
+    } = req.body;
 
     // Save the message to the database.
     const newContact = new contactModel({
       name,
       phone,
       email,
+      businessName,
+      serviceRequired,
       url,
       message,
     });
@@ -23,65 +44,81 @@ const createContact = async (req, res) => {
 
     // Build the plain-text email content for the admin inbox.
     const emailBody = [
-      `Subject: ${subject || "New contact form submission"}`,
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      `Email: ${email || "Not provided"}`,
+      businessName ? `Business name: ${businessName}` : "",
+      serviceRequired ? `Service required: ${serviceRequired}` : "",
       "",
-      message || "No additional details provided.",
+      `Project details: ${message || "Not provided"}`,
       url ? `Website: ${url}` : "",
     ]
       .filter(Boolean)
       .join("\n");
 
     // Prepare HTML email content for the admin team and the customer.
+    const escapedMessage = escapeHtml(message || "Not provided").replace(
+      /\r?\n/g,
+      "<br>",
+    );
     const adminEmailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 650px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
         <div style="background: #0f172a; color: #fff; padding: 18px;">
-          <h2 style="margin: 0;">New Contact Form Submission</h2>
+          <h2 style="margin: 0;">New Free Consultation Request</h2>
         </div>
         <div style="padding: 20px;">
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Phone:</strong> ${phone || "N/A"}</p>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email || "Not provided")}</p>
+          <p><strong>Business name:</strong> ${escapeHtml(businessName || "Not provided")}</p>
+          <p><strong>Service required:</strong> ${escapeHtml(serviceRequired || "Not specified")}</p>
+          ${url ? `<p><strong>Website:</strong> ${escapeHtml(url)}</p>` : ""}
           <hr />
-          <h3>Message</h3>
-          <p>${emailBody.replace(/\n/g, "<br>")}</p>
+          <h3>Project details</h3>
+          <p>${escapedMessage}</p>
           <hr />
           <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
         </div>
       </div>
     `;
 
-    const customerEmailHtml = `
+    const customerEmailHtml = email
+      ? `
       <div style="font-family: Arial, sans-serif; max-width: 650px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
         <div style="background: #2563eb; color: #fff; padding: 20px; text-align: center;">
-          <h2 style="margin: 0;">Thank You, ${name}! 🎉</h2>
+          <h2 style="margin: 0;">Thank You, ${escapeHtml(name)}!</h2>
         </div>
         <div style="padding: 25px; line-height: 1.7;">
-          <p>Hello <strong>${name}</strong>,</p>
+          <p>Hello <strong>${escapeHtml(name)}</strong>,</p>
           <p>Thank you for contacting <strong>Nova Coders</strong>. Your inquiry has been received successfully.</p>
           <p>Our team will review your request and respond as soon as possible.</p>
        
-          <p style="margin-top: 16px;">Thank you for choosing <strong>Nova Coders</strong>. 🚀</p>
+          <p style="margin-top: 16px;">Thank you for choosing <strong>Nova Coders</strong>.</p>
           <hr />
           <p style="font-size: 13px; color: #666;">Nova Coders Team</p>
         </div>
       </div>
-    `;
+    `
+      : null;
 
-    // Try both emails immediately. Only failed deliveries are persisted for retry.
+    // Try both emails immediately when the customer supplies an email address.
     const emails = [
       {
         to: process.env.EMAIL_USER,
-        subject: `📩 New Contact Form`,
-        text: `New inquiry from ${name}`,
+        subject: "New Free Consultation Request",
+        text: emailBody,
         html: adminEmailHtml,
       },
-      {
+    ];
+
+    if (email) {
+      emails.push({
         to: email,
         subject: "We've received your message | Nova Coders",
         text: "",
         html: customerEmailHtml,
-      },
-    ];
+      });
+    }
 
     Promise.all(
       emails.map(async (emailJob) => {

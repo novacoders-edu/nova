@@ -11,7 +11,7 @@ const RegistrationBadges = () => {
       logo: "MSME-Logo.png", // You'll need to add the MSME logo to public folder
       certificateNumber: "UDYAM-UP-02-0058475", // Replace with actual certificate number
       registrationDate: "2024",
-      status: "Active",
+      status: "Registered",
       color: "from-green-500 to-emerald-600",
       bgColor: "from-green-500/10 to-emerald-600/10",
       borderColor: "border-green-400/30",
@@ -69,12 +69,12 @@ const RegistrationBadges = () => {
         <motion.div className="text-center mb-12" variants={itemVariants}>
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
             <span className="bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent">
-              Official Registrations
+              Business Registration
             </span>
           </h2>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Nova Coders is officially registered and recognized by government authorities, 
-            ensuring credibility and trust in our services.
+            Nova Coders is registered under the Government of India's MSME Udyam Registration
+            programme. Our registration details are provided below for business transparency.
           </p>
         </motion.div>
 
@@ -156,7 +156,7 @@ const RegistrationBadges = () => {
                   <div className="flex items-center justify-center space-x-2">
                     <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     <span className="text-green-400 text-sm font-semibold">
-                      Verified & Active
+                      Udyam registration details
                     </span>
                   </div>
                 </div>
@@ -172,34 +172,34 @@ const RegistrationBadges = () => {
         >
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
             <h3 className="text-2xl font-bold text-white mb-4">
-              Why Official Registration Matters
+              Our Business Commitments
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
               <div className="space-y-2">
                 <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center mb-3">
                   <span className="text-blue-400 text-lg">🛡️</span>
                 </div>
-                <h4 className="text-white font-semibold">Credibility</h4>
+                <h4 className="text-white font-semibold">Business Transparency</h4>
                 <p className="text-gray-300 text-sm">
-                  Official recognition ensures trust and reliability in our services.
+                  We share clear business information, project requirements and pricing with our customers.
                 </p>
               </div>
               <div className="space-y-2">
                 <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center mb-3">
                   <span className="text-green-400 text-lg">⚖️</span>
                 </div>
-                <h4 className="text-white font-semibold">Legal Compliance</h4>
+                <h4 className="text-white font-semibold">Professional Accountability</h4>
                 <p className="text-gray-300 text-sm">
-                  We operate within legal frameworks and industry standards.
+                  We take responsibility for our work and maintain clear communication throughout every project.
                 </p>
               </div>
               <div className="space-y-2">
                 <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center mb-3">
                   <span className="text-purple-400 text-lg">🎯</span>
                 </div>
-                <h4 className="text-white font-semibold">Quality Assurance</h4>
+                <h4 className="text-white font-semibold">Quality Commitment</h4>
                 <p className="text-gray-300 text-sm">
-                  Registered entities maintain higher quality and service standards.
+                  We focus on delivering practical, reliable and well-tested solutions based on customer requirements.
                 </p>
               </div>
             </div>

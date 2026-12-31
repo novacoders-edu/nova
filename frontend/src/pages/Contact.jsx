@@ -1,10 +1,9 @@
-import { useContext } from "react";
+import useData from "../hooks/useData";
 import { motion } from "framer-motion";
 import { ExternalLink, Mail, MessageSquare, ChevronRight } from "lucide-react";
 import ContactFormSection from "../components/ContactFormSection";
 import FAQItem from "../components/FAQItem";
 import SEO from "../components/SEO";
-import { DataContext } from "../context/DataProvider";
 import { notify } from "../components/ui/Toastify";
 
 // ─── Animation variants ───────────────────────────────────────────────────────
@@ -36,7 +35,7 @@ const socialMeta = {
 };
 
 export default function Contact() {
-  const { faqs, infoCards, reasons, social } = useContext(DataContext);
+  const { faqs, infoCards, reasons, social } = useData();
   const handleEmailClick = () => {
     navigator.clipboard.writeText("novacoder007@gmail.com");
     notify.success("Email address copied to clipboard.");

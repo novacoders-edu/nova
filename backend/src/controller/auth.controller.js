@@ -2,6 +2,12 @@ const usermodel = require("../models/user.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+const sanitizeUser = (user) => {
+  if (!user) return null;
+  const userData = user.toObject ? user.toObject() : { ...user };
+  delete userData.password;
+  return userData;
+};
 
 module.exports.registerUser = async (req, res) => {
   try {
@@ -50,7 +56,11 @@ module.exports.registerUser = async (req, res) => {
     });
 
     // Return the created user data and token to the client.
-    res.status(201).json({ message: "User registered successfully", user, token });
+    res.status(201).json({
+      message: "User registered successfully",
+      user: sanitizeUser(user),
+      token,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Internal error" });
@@ -100,7 +110,11 @@ module.exports.loginUser = async (req, res) => {
     });
 
     // Send user info and token back to the client on successful login.
-    res.status(200).json({ message: "User Login successfully", user, token });
+    res.status(200).json({
+      message: "User Login successfully",
+      user: sanitizeUser(user),
+      token,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Internal error" });

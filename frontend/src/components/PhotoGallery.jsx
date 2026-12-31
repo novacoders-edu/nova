@@ -36,17 +36,19 @@ const PhotoGallery = memo(({ images }) => {
       >
         <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-cyan-400 border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 rounded-full backdrop-blur-sm mb-5">
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-          Community Moments
+          Our Community
         </span>
 
         <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-          Our{" "}
+          Moments That Bring Us{" "}
           <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            Gallery
+            Together
           </span>
         </h2>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-          Drag to explore — click any photo to enlarge it
+          A glimpse into our hackathons, technical workshops, team activities
+          and collaborative experiences. Drag to explore • Click any photo to
+          enlarge
         </p>
       </motion.div>
 

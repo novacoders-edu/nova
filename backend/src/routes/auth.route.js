@@ -27,9 +27,8 @@ router.post(
 // GET api/auth/me
 router.get("/me", authmiddleware.authMiddleware, authController.getCurrentUser);
 
-// GET api/auth/logout
+// GET or POST api/auth/logout
 router.get("/logout", authController.logoutUser);
-
-
+router.post("/logout", authController.logoutUser);
 
 module.exports = router;

@@ -1,14 +1,30 @@
 const certificateModel = require("../models/certificate.model");
 
-// Handle certificate creation, bulk upload, and public verification logic.
+const normalizeCertificate = (data) => {
+  const { name, email, college, eventName, organization } = data;
+  const recipient = data.recipient || { name, email, college };
+  const program = data.program || (eventName ? { name: eventName, type: "Event" } : undefined);
 
-// ADMIN: Add single certificate
+  return {
+    certificateId: data.certificateId,
+    recipient,
+    certificateType: data.certificateType || (name || eventName ? "Participation" : undefined),
+    role: data.role,
+    department: data.department || organization?.department,
+    program: program && { name: program.name, type: program.type },
+    issueDate: data.issueDate,
+    endDate: data.endDate,
+    duration: data.duration,
+    issuedBy: data.issuedBy,
+    isValid: data.isValid ?? true,
+    certificateUrl: data.certificateUrl,
+  };
+};
+
 const addCertificate = async (req, res) => {
   try {
-    // Read incoming certificate details from the request body.
-    const data = req.body;
+    const data = normalizeCertificate(req.body);
 
-    // Prevent duplicate certificate entries by certificate ID.
     const isDuplicate = await certificateModel.findOne({
       certificateId: data.certificateId,
     });
@@ -18,12 +34,8 @@ const addCertificate = async (req, res) => {
       });
     }
 
-    // Save the certificate to the database.
-    const cert = await certificateModel.create({
-      ...data,
-    });
+    const cert = await certificateModel.create(data);
 
-    // Return the created certificate ID to the client.
     res.status(201).json({
       success: true,
       message: "Certificate created",
@@ -34,21 +46,19 @@ const addCertificate = async (req, res) => {
   }
 };
 
-// ADMIN: Bulk upload
 const bulkUploadCertificates = async (req, res) => {
   try {
-    // Accept an array of certificate records for bulk insertion.
-    const users = req.body; // array of certificates
+    const certificates = req.body;
 
-    // Prepare the payload before saving in one batch.
-    const preparedData = users.map((user) => {
-      return {
-        ...user,
-      };
-    });
+    if (!Array.isArray(certificates) || certificates.length === 0) {
+      return res.status(400).json({
+        error: "A non-empty array of certificates is required",
+      });
+    }
+
+    const preparedData = certificates.map(normalizeCertificate);
 
     try {
-      // Insert many certificates while allowing partial success on duplicates/validation issues.
       await certificateModel.insertMany(preparedData, { ordered: false });
       res.json({
         success: true,
@@ -56,7 +66,6 @@ const bulkUploadCertificates = async (req, res) => {
         count: preparedData.length,
       });
     } catch (bulkError) {
-      // Handle duplicate key or validation errors from the batch upload.
       res.status(207).json({
         success: false,
         message: "Some certificates could not be uploaded",
@@ -70,10 +79,8 @@ const bulkUploadCertificates = async (req, res) => {
   }
 };
 
-// PUBLIC: Verify certificate
 const verifyCertificate = async (req, res) => {
   try {
-    // Support certificate verification via params or query string.
     const certificateId =
       req.params.id || req.query.certificateId || req.query.id;
 
@@ -83,13 +90,15 @@ const verifyCertificate = async (req, res) => {
       });
     }
 
-    // Fetch only valid, non-hidden certificate details for public verification.
     const cert = await certificateModel
       .findOne({
         certificateId,
         isValid: true,
       })
-      .select("-_id name college eventName role issueDate issuedBy");
+      .select(
+        "-_id certificateId recipient.name recipient.college certificateType department program.name program.type role issueDate endDate duration issuedBy certificateUrl",
+      )
+      .lean();
 
     if (!cert) {
       return res.status(404).json({
@@ -98,10 +107,16 @@ const verifyCertificate = async (req, res) => {
       });
     }
 
-    // Return certificate data if it is valid.
+    const data = {
+      ...cert,
+      name: cert.recipient?.name,
+      college: cert.recipient?.college,
+      eventName: cert.program?.name,
+    };
+
     res.json({
       valid: true,
-      data: cert,
+      data,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
