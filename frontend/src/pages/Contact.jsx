@@ -44,28 +44,46 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-slate-950 text-white relative">
       <SEO
-        title="Contact"
-        description="Get in touch with Nova Coders for project collaborations, event partnerships, mentorship, or community inquiries."
+        title="Contact Nova Coders | Software & AI Projects"
+        titleIsComplete
+        description="Contact Nova Coders in Aligarh for website development, custom software, AI automation and developer community partnerships."
         canonicalUrl="https://novacoders.in/contact"
         structuredData={{
           "@context": "https://schema.org",
-          "@type": "LocalBusiness",
-          "name": "Nova Coders",
-          "url": "https://novacoders.in",
-          "telephone": "+91-6397973513",
-          "email": "novacoder007@gmail.com",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Aligarh",
-            "addressRegion": "Uttar Pradesh",
-            "addressCountry": "IN"
-          },
-          "openingHours": "Mo-Sa 10:00-19:00",
-          "sameAs": [
-            "https://www.instagram.com/nova_coders_007/",
-            "https://www.linkedin.com/company/novacoders007/",
-            "https://github.com/novacoders-edu"
-          ]
+          "@graph": [
+            {
+              "@type": "ProfessionalService",
+              "@id": "https://novacoders.in/#organization",
+              "name": "Nova Coders",
+              "url": "https://novacoders.in",
+              "telephone": "+91-6397973513",
+              "email": "novacoder007@gmail.com",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Aligarh",
+                "addressRegion": "Uttar Pradesh",
+                "addressCountry": "IN"
+              },
+              "areaServed": ["India", "USA", "UK", "Canada", "Australia", "UAE", "Singapore", "Europe"],
+              "openingHours": "Mo-Sa 10:00-19:00",
+              "sameAs": [
+                "https://www.instagram.com/nova_coders_007/",
+                "https://www.linkedin.com/company/novacoders007/",
+                "https://github.com/novacoders-edu"
+              ]
+            },
+            {
+              "@type": "FAQPage",
+              "mainEntity": (faqs || []).map((faq) => ({
+                "@type": "Question",
+                "name": faq.question,
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": faq.answer,
+                },
+              })),
+            },
+          ],
         }}
       />
 

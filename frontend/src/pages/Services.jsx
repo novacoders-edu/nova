@@ -110,8 +110,9 @@ const Services = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#030712] via-[#0c1329] to-[#232a46]">
       <SEO 
-        title="Services"
-        description="Explore Nova Coders' practical business technology services, from website and software development to AI automation, local SEO, branding, and ongoing support."
+        title="Software & AI Services | Nova Coders"
+        titleIsComplete
+        description="Explore website development, custom software, AI automation, WhatsApp Business automation, SEO, branding and technology support for businesses in India and worldwide."
         canonicalUrl="https://novacoders.in/services"
         structuredData={{
           "@context": "https://schema.org",

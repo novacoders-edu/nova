@@ -62,8 +62,9 @@ const Home = () => {
   return (
     <div>
       <SEO
-        title="Home"
-        description="Nova Coders is an MSME-registered tech community empowering developers through hackathons, workshops, and real-world projects. Join 500+ members today."
+        title="Software Development Company in India | Nova Coders"
+        titleIsComplete
+        description="Nova Coders provides custom software development, website development and AI automation for businesses, while supporting a growing developer community through hackathons and workshops."
         canonicalUrl="https://novacoders.in/"
         structuredData={{
           "@context": "https://schema.org",

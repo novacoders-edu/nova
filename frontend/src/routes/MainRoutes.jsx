@@ -20,7 +20,6 @@ const PrivacyPolicy = React.lazy(() => import('../pages/PrivacyPolicy'))
 const Terms = React.lazy(() => import('../pages/Terms'))
 const HackthonHighlights = React.lazy(() => import('../pages/HackthonHighlights'))
 const Careers = React.lazy(() => import('../pages/Careers'))
-const Demo = React.lazy(() => import('../pages/Demo'))
 const Team = React.lazy(() => import('../pages/Team'))
 
 
@@ -41,7 +40,6 @@ const MainRoutes = () => {
           <Route path='/contact' element={<Contact />} />
           <Route path='/privacy-policy' element={<PrivacyPolicy />} />
           <Route path='/terms' element={<Terms />} />
-          <Route path='/demo' element={<Demo />} />
           <Route path='/hackathon-highlights' element={<HackthonHighlights />} />
           <Route path='/careers' element={<Careers />} />
           <Route path='/team-members' element={<Team />} />

@@ -43,7 +43,9 @@ const Careers = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#030712] via-[#0c1329] to-[#232a46] flex items-center justify-center px-4 relative overflow-hidden p-20">
       <SEO 
-        title="Careers - Coming Soon"
+        title="Careers at Nova Coders"
+        titleIsComplete
+        noindex
         description="Exciting career opportunities at Nova Coders are coming soon. Be part of our innovative team and shape the future of technology."
         canonicalUrl="https://novacoders.in/careers"
       />

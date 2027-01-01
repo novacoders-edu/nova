@@ -1,8 +1,23 @@
 import React from "react";
 import { ShieldCheck, Users, Lock, Mail } from "lucide-react";
+import SEO from "../components/SEO";
 
 function PrivacyPolicy() {
   return (
+    <>
+    <SEO
+      title="Privacy Policy | Nova Coders"
+      titleIsComplete
+      description="Read how Nova Coders collects, uses and protects information submitted through our website, forms and community services."
+      canonicalUrl="https://novacoders.in/privacy-policy"
+      structuredData={{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Nova Coders Privacy Policy",
+        url: "https://novacoders.in/privacy-policy",
+        inLanguage: "en-IN",
+      }}
+    />
     <div className="min-h-screen bg-gray-900 text-white px-5 md:px-10 lg:px-20 py-24">
       
       {/* Hero Section */}
@@ -119,6 +134,7 @@ function PrivacyPolicy() {
 
       </div>
     </div>
+    </>
   );
 }
 

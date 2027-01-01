@@ -12,6 +12,7 @@ const SEO = ({
   ogType = 'website',
   titleIsComplete = false,
   structuredData,
+  noindex = false,
 }) => {
   const { pathname } = useLocation();
 
@@ -30,6 +31,43 @@ const SEO = ({
   const seoImage       = ogImage ? `${BASE_URL}${ogImage}` : defaultImage;
   // Auto-generate canonical from current path if not explicitly provided
   const canonical      = canonicalUrl || `${BASE_URL}${pathname}`;
+  const robots         = noindex
+    ? 'noindex, nofollow, noarchive'
+    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+
+  const breadcrumbLabels = {
+    about: 'About',
+    portfolio: 'Portfolio',
+    services: 'Services',
+    events: 'Events',
+    contact: 'Contact',
+    careers: 'Careers',
+    demo: 'AI Automation Demo',
+    'hackathon-highlights': 'Hackathon Highlights',
+    'privacy-policy': 'Privacy Policy',
+    terms: 'Terms of Service',
+  };
+  const pathSegments = pathname.split('/').filter(Boolean);
+  const breadcrumbItems = pathSegments.map((segment, index) => {
+    const url = `${BASE_URL}/${pathSegments.slice(0, index + 1).join('/')}`;
+    return {
+      '@type': 'ListItem',
+      position: index + 2,
+      name: breadcrumbLabels[segment] || segment,
+      item: url,
+    };
+  });
+  const breadcrumbData = pathSegments.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
+          ...breadcrumbItems,
+        ],
+      }
+    : null;
+  const jsonLd = [breadcrumbData, structuredData].filter(Boolean);
 
   return (
     <Helmet>
@@ -37,7 +75,10 @@ const SEO = ({
       <title>{seoTitle}</title>
       <meta name="description" content={seoDescription} />
       {/* No meta keywords — Google ignores it; can hurt with Bing if stuffed */}
-      <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+      <meta name="robots" content={robots} />
+      <meta name="googlebot" content={robots} />
+      <meta name="author" content="Nova Coders" />
+      <meta http-equiv="content-language" content="en-IN" />
       <link rel="canonical" href={canonical} />
 
       {/* Open Graph */}
@@ -49,6 +90,7 @@ const SEO = ({
       <meta property="og:image:height" content="630" />
       <meta property="og:url"          content={canonical} />
       <meta property="og:site_name"    content={siteName} />
+      <meta property="og:locale"       content="en_IN" />
 
       {/* Twitter */}
       <meta name="twitter:card"        content="summary_large_image" />
@@ -58,11 +100,11 @@ const SEO = ({
       <meta name="twitter:site"        content="@nova_coders_007" />
 
       {/* Per-page structured data (JSON-LD) */}
-      {structuredData && (
-        <script type="application/ld+json">
-          {JSON.stringify(structuredData)}
+      {jsonLd.map((data, index) => (
+        <script key={index} type="application/ld+json">
+          {JSON.stringify(data)}
         </script>
-      )}
+      ))}
     </Helmet>
   );
 };

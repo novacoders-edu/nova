@@ -60,7 +60,8 @@ export default function Events() {
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       <SEO
-        title="Events"
+        title="Hackathons & Technology Workshops | Nova Coders"
+        titleIsComplete
         description="Join Nova Coders' hackathons, workshops, and community events. Hack Gear and more — in Aligarh and online."
         canonicalUrl="https://novacoders.in/events"
         structuredData={eventStructuredData}

@@ -55,7 +55,8 @@ const About = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#030712] via-[#0c1329] to-[#232a46]">
       <SEO
-        title="About Nova Coders | Software Development & AI Agency"
+        title="About Nova Coders | Software Development & AI Automation Agency"
+        titleIsComplete
         description="Learn about Nova Coders, an Aligarh-based software development and AI automation agency helping businesses grow and supporting a community of students and developers."
         canonicalUrl="https://novacoders.in/about"
         structuredData={{

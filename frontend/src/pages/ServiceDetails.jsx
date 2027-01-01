@@ -34,8 +34,26 @@ const ServiceDetails = () => {
       {/* SEO metadata helps search engines and social sharing show the correct page info */}
       <SEO
         title={service.title}
+        titleIsComplete={false}
         description={service.details}
         canonicalUrl={`https://novacoders.in${service.buttonLink}`}
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          "name": service.title,
+          "description": service.details,
+          "url": `https://novacoders.in${service.buttonLink}`,
+          "provider": {
+            "@type": "Organization",
+            "@id": "https://novacoders.in/#organization",
+            "name": "Nova Coders",
+            "url": "https://novacoders.in",
+          },
+          "areaServed": [
+            { "@type": "Country", "name": "India" },
+            { "@type": "Country", "name": "Worldwide" },
+          ],
+        }}
       />
 
       <section className="relative overflow-hidden px-6 pb-20 pt-24 md:px-10 lg:px-20">

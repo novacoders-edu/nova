@@ -1,7 +1,16 @@
 import React from "react";
+import SEO from "../components/SEO";
 
 const Team = () => {
   return (
+    <>
+    <SEO
+      title="Nova Coders Team"
+      titleIsComplete
+      description="Nova Coders team page."
+      canonicalUrl="https://novacoders.in/team-members"
+      noindex
+    />
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-6 py-16 text-white">
       <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-indigo-600/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl" />
@@ -25,6 +34,7 @@ const Team = () => {
         </div>
       </main>
       </div>
+    </>
   );
 };
 

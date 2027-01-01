@@ -82,8 +82,11 @@ function CertificateVerify() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white mt-16 sm:mt-20">
       <SEO 
-        title="Verify Certificate"
+        title="Verify Nova Coders Certificate"
+        titleIsComplete
         description="Verify your hackathon certificates instantly."
+        canonicalUrl="https://novacoders.in/verify-certificate"
+        noindex
       />
       <motion.div
         initial={{ opacity: 0, y: -20 }}

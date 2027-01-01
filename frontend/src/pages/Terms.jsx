@@ -6,9 +6,24 @@ import {
   AlertTriangle,
   Mail,
 } from "lucide-react";
+import SEO from "../components/SEO";
 
 function TermsAndConditions() {
   return (
+    <>
+    <SEO
+      title="Terms of Service | Nova Coders"
+      titleIsComplete
+      description="Review the terms for using Nova Coders website, technology services, events and developer community resources."
+      canonicalUrl="https://novacoders.in/terms"
+      structuredData={{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Nova Coders Terms of Service",
+        url: "https://novacoders.in/terms",
+        inLanguage: "en-IN",
+      }}
+    />
     <div className="min-h-screen bg-black text-white px-5 md:px-10 lg:px-20 py-24">
       
       {/* Hero Section */}
@@ -140,6 +155,7 @@ function TermsAndConditions() {
 
       </div>
     </div>
+    </>
   );
 }
 
