@@ -37,7 +37,7 @@ const socialMeta = {
 export default function Contact() {
   const { faqs, infoCards, reasons, social } = useData();
   const handleEmailClick = () => {
-    navigator.clipboard.writeText("novacoder007@gmail.com");
+    navigator.clipboard.writeText("novacoders007@gmail.com");
     notify.success("Email address copied to clipboard.");
   };
 
@@ -57,7 +57,7 @@ export default function Contact() {
               "name": "Nova Coders",
               "url": "https://novacoders.in",
               "telephone": "+91-6397973513",
-              "email": "novacoder007@gmail.com",
+              "email": "novacoders007@gmail.com",
               "address": {
                 "@type": "PostalAddress",
                 "addressLocality": "Aligarh",
@@ -385,7 +385,7 @@ export default function Contact() {
               We're just a message away.
             </p>
             <a
-              href="mailto:novacoder007@gmail.com"
+              href="mailto:novacoders007@gmail.com"
               onClick={handleEmailClick}
               className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold rounded-xl transition-colors duration-200 text-sm"
             >
